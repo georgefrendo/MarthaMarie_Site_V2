@@ -17,7 +17,7 @@ The preview deliberately has `noindex, follow`; robots permits crawling so engin
 - Practice-specific privacy notice: controller identity/contact, purposes/legal bases, retention, processors/transfers, rights and complaint route. Current disclosure describes only the implemented website and WhatsApp handoff; it is not an approved practice policy.
 - Confirm the existing public WhatsApp number +356 9928 0694 remains appropriate.
 - Local crisis resources pending verified jurisdiction and practice approval. Generic emergency direction retained without inventing a location or number.
-- WhatsApp or email reply preference is supported. Email is required only for an email reply and is included in the WhatsApp draft. This is a reply preference, not a direct email submission; no practice email address has been invented.
+- Email opens a mailto draft addressed to the user-confirmed marthamarie.psychotherapy@gmail.com, with subject and form details. WhatsApp opens its own draft. The action label, explanatory copy and conditional email validation follow the selected channel. Neither action sends automatically; email requires a configured email app. A visible email link and no-JavaScript email fallback are provided.
 
 ## UX coverage
 

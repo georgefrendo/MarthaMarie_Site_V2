@@ -24,6 +24,14 @@ function updateReplyFields() {
   document.getElementById('reply-email-field').hidden = !emailSelected;
   replyEmail.disabled = !emailSelected;
   replyEmail.required = emailSelected;
+  document.getElementById('continue').textContent = emailSelected ? 'Continue to email' : 'Continue to WhatsApp';
+  document.getElementById('reply-help').textContent = emailSelected
+    ? 'Opens your email app with a draft to marthamarie.psychotherapy@gmail.com.'
+    : 'WhatsApp opens with a draft for you to review and send.';
+  document.getElementById('send-help').textContent = emailSelected
+    ? 'Review the draft and choose Send in your email app. If no app opens, email marthamarie.psychotherapy@gmail.com directly. Your enquiry is not a confirmed appointment.'
+    : 'Review the draft and choose Send in WhatsApp. Your enquiry is not a confirmed appointment.';
+  document.getElementById('form-status').textContent = '';
 }
 replyMethod.addEventListener('change', updateReplyFields);
 updateReplyFields();
@@ -38,8 +46,14 @@ form.addEventListener('submit', event => {
   if (replyMethod.value === 'email') lines.push(`Email: ${replyEmail.value.trim()}`);
   lines.push(`Preferred time: ${document.getElementById('time').value}`);
   if (practical) lines.push(`Practical requirements: ${practical}`);
-  document.getElementById('form-status').textContent = 'Opening WhatsApp with your draft. Review and send it there when you are ready.';
-  window.location.assign('https://wa.me/35699280694?text=' + encodeURIComponent(lines.join('\n')));
+  const body = lines.join('\r\n');
+  if (replyMethod.value === 'email') {
+    document.getElementById('form-status').textContent = 'Opening your email app with a draft. Review and send it there. If nothing opens, use the email address shown above.';
+    window.location.assign('mailto:marthamarie.psychotherapy@gmail.com?subject=' + encodeURIComponent('Appointment enquiry') + '&body=' + encodeURIComponent(body));
+  } else {
+    document.getElementById('form-status').textContent = 'Opening WhatsApp with your draft. Review and send it there when you are ready.';
+    window.location.assign('https://wa.me/35699280694?text=' + encodeURIComponent(body));
+  }
 });
 // Privacy links reveal the native disclosure, including with keyboard navigation.
 function revealPrivacy() { if(location.hash === '#privacy') document.getElementById('privacy').open = true; }
