@@ -45,7 +45,7 @@ form.addEventListener('submit', event => {
   lines.push(`Preferred reply method: ${replyMethod.value === 'email' ? 'Email' : 'WhatsApp'}`);
   if (replyMethod.value === 'email') lines.push(`Email: ${replyEmail.value.trim()}`);
   lines.push(`Preferred time: ${document.getElementById('time').value}`);
-  if (practical) lines.push(`Practical requirements: ${practical}`);
+  if (practical) lines.push(`Message: ${practical}`);
   const body = lines.join('\r\n');
   if (replyMethod.value === 'email') {
     document.getElementById('form-status').textContent = 'Opening your email app with a draft. Review and send it there. If nothing opens, use the email address shown above.';
