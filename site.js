@@ -55,6 +55,3 @@ form.addEventListener('submit', event => {
     window.location.assign('https://wa.me/35699280694?text=' + encodeURIComponent(body));
   }
 });
-// Privacy links reveal the native disclosure, including with keyboard navigation.
-function revealPrivacy() { if(location.hash === '#privacy') document.getElementById('privacy').open = true; }
-window.addEventListener('hashchange', revealPrivacy); revealPrivacy();
