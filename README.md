@@ -1,2 +1,26 @@
-# MarthaMarie_Site_V2
-Separate UX preview for Martha Marie psychotherapy. Original site preserved.
+# Martha Marie psychotherapy — V2 preview
+
+Independent preview: https://georgefrendo.github.io/MarthaMarie_Site_V2/
+
+Original repository and live website are not modified. Source assets reused from georgefrendo/MarthaMarie_Site at 3bc93244d764eaf74edf7ce92d72584bba717d1e. No CNAME or domain change.
+
+## Build and hosting
+
+Run `python3 build.py` to compile/minify `src/styles.css` to the committed `styles.css`. No runtime Tailwind, external fonts, packages, analytics or backend. GitHub Pages serves main / root; `.nojekyll` avoids template processing. Local preview: `python3 -m http.server 8765`.
+
+The preview deliberately has `noindex, follow`; robots permits crawling so engines can read noindex. The sitemap and self-canonical use only the V2 URL. Review search metadata and remove noindex only after selecting the final production destination. Structured data includes only supplied professional details, no inferred practice address or clinical business claims.
+
+## Content awaiting approval
+
+- Biography, revised service descriptions and illustrative first-session journey. Existing four support areas retained; no new speciality added.
+- Location; online/in-person format; languages; age groups; session duration/frequency; fees; initial consultation arrangements; response time; cancellation/payment/insurance arrangements. These are intentionally omitted or presented as questions to ask.
+- Practice-specific privacy notice: controller identity/contact, purposes/legal bases, retention, processors/transfers, rights and complaint route. Current disclosure describes only the implemented website and WhatsApp handoff; it is not an approved practice policy.
+- Confirm the existing public WhatsApp number +356 9928 0694 remains appropriate.
+- Local crisis resources pending verified jurisdiction and practice approval. Generic emergency direction retained without inventing a location or number.
+- No email option because no practice email has been confirmed. WhatsApp already provides a reply channel, so duplicate phone/email fields are unnecessary.
+
+## UX coverage
+
+Compact measured sticky header with hamburger and appointment action; direct hero with approved credentials; help before biography and approach; consistent line icons; what-to-expect journey; native accessible FAQs; optional enquiry fields with Anytime default; no sensitive-history prompt; transparent WhatsApp draft and booking status; no-JavaScript direct enquiry fallback; privacy disclosure; mobile appointment action hidden near contact; 44px+ controls, visible focus, reduced motion, semantic headings and landmarks; smaller images with dimensions, eager hero and no third-party render resources; social metadata, sitemap and structured Person data.
+
+A formal WCAG conformance audit, real-device screen-reader testing and measured Core Web Vitals are not claimed.

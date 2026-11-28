@@ -1,0 +1,23 @@
+'use strict';
+document.body.classList.add('js');
+const menu = document.getElementById('navigation');
+const toggle = document.getElementById('menu-button');
+menu.hidden = true;
+function closeMenu(restoreFocus = false) { menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-label', 'Open navigation'); if (restoreFocus) toggle.focus(); }
+toggle.addEventListener('click', () => { const open = menu.hidden; menu.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation'); });
+menu.addEventListener('click', event => { if (event.target.closest('a')) closeMenu(); });
+document.addEventListener('click', event => { if (!menu.hidden && !menu.contains(event.target) && !toggle.contains(event.target)) closeMenu(); });
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && !menu.hidden) closeMenu(true); });
+// Follow the actual sticky header height, including enlarged text.
+new ResizeObserver(entries => { document.documentElement.style.setProperty('--header', `${entries[0].target.getBoundingClientRect().height}px`); }).observe(document.querySelector('.site-header'));
+const cta = document.getElementById('mobile-cta');
+new IntersectionObserver(entries => { cta.hidden = entries.some(entry => entry.isIntersecting); }, {rootMargin: '0px 0px 80px 0px'}).observe(document.getElementById('contact'));
+cta.hidden = false;
+const form = document.getElementById('enquiry-form');
+document.getElementById('continue').hidden = false;
+document.getElementById('direct-whatsapp').hidden = true;
+// The optional inputs have no name attributes: no native GET can leak values.
+form.addEventListener('submit', event => { event.preventDefault(); const name = document.getElementById('name').value.trim(); const practical = document.getElementById('practical').value.trim(); const lines = ['Hello Martha Marie, I would like to enquire about an appointment.']; if(name) lines.push(`Name: ${name}`); lines.push(`Preferred time: ${document.getElementById('time').value}`); if(practical) lines.push(`Practical requirements: ${practical}`); document.getElementById('form-status').textContent = 'Opening WhatsApp with your draft. Review and send it there when you are ready.'; window.location.assign('https://wa.me/35699280694?text=' + encodeURIComponent(lines.join('\n'))); });
+// Privacy links reveal the native disclosure, including with keyboard navigation.
+function revealPrivacy() { if(location.hash === '#privacy') document.getElementById('privacy').open = true; }
+window.addEventListener('hashchange', revealPrivacy); revealPrivacy();
