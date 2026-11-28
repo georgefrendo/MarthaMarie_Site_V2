@@ -16,8 +16,31 @@ cta.hidden = false;
 const form = document.getElementById('enquiry-form');
 document.getElementById('continue').hidden = false;
 document.getElementById('direct-whatsapp').hidden = true;
-// The optional inputs have no name attributes: no native GET can leak values.
-form.addEventListener('submit', event => { event.preventDefault(); const name = document.getElementById('name').value.trim(); const practical = document.getElementById('practical').value.trim(); const lines = ['Hello Martha Marie, I would like to enquire about an appointment.']; if(name) lines.push(`Name: ${name}`); lines.push(`Preferred time: ${document.getElementById('time').value}`); if(practical) lines.push(`Practical requirements: ${practical}`); document.getElementById('form-status').textContent = 'Opening WhatsApp with your draft. Review and send it there when you are ready.'; window.location.assign('https://wa.me/35699280694?text=' + encodeURIComponent(lines.join('\n'))); });
+const replyMethod = document.getElementById('reply-method');
+const replyEmail = document.getElementById('reply-email');
+document.getElementById('reply-options').hidden = false;
+function updateReplyFields() {
+  const emailSelected = replyMethod.value === 'email';
+  document.getElementById('reply-email-field').hidden = !emailSelected;
+  replyEmail.disabled = !emailSelected;
+  replyEmail.required = emailSelected;
+}
+replyMethod.addEventListener('change', updateReplyFields);
+updateReplyFields();
+// Inputs have no name attributes: no native GET can leak values.
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const name = document.getElementById('name').value.trim();
+  const practical = document.getElementById('practical').value.trim();
+  const lines = ['Hello Martha Marie, I would like to enquire about an appointment.'];
+  if (name) lines.push(`Name: ${name}`);
+  lines.push(`Preferred reply method: ${replyMethod.value === 'email' ? 'Email' : 'WhatsApp'}`);
+  if (replyMethod.value === 'email') lines.push(`Email: ${replyEmail.value.trim()}`);
+  lines.push(`Preferred time: ${document.getElementById('time').value}`);
+  if (practical) lines.push(`Practical requirements: ${practical}`);
+  document.getElementById('form-status').textContent = 'Opening WhatsApp with your draft. Review and send it there when you are ready.';
+  window.location.assign('https://wa.me/35699280694?text=' + encodeURIComponent(lines.join('\n')));
+});
 // Privacy links reveal the native disclosure, including with keyboard navigation.
 function revealPrivacy() { if(location.hash === '#privacy') document.getElementById('privacy').open = true; }
 window.addEventListener('hashchange', revealPrivacy); revealPrivacy();

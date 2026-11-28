@@ -17,7 +17,7 @@ The preview deliberately has `noindex, follow`; robots permits crawling so engin
 - Practice-specific privacy notice: controller identity/contact, purposes/legal bases, retention, processors/transfers, rights and complaint route. Current disclosure describes only the implemented website and WhatsApp handoff; it is not an approved practice policy.
 - Confirm the existing public WhatsApp number +356 9928 0694 remains appropriate.
 - Local crisis resources pending verified jurisdiction and practice approval. Generic emergency direction retained without inventing a location or number.
-- No email option because no practice email has been confirmed. WhatsApp already provides a reply channel, so duplicate phone/email fields are unnecessary.
+- WhatsApp or email reply preference is supported. Email is required only for an email reply and is included in the WhatsApp draft. This is a reply preference, not a direct email submission; no practice email address has been invented.
 
 ## UX coverage
 
