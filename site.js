@@ -11,8 +11,18 @@ document.addEventListener('keydown', event => { if (event.key === 'Escape' && !m
 // Follow the actual sticky header height, including enlarged text.
 new ResizeObserver(entries => { document.documentElement.style.setProperty('--header', `${entries[0].target.getBoundingClientRect().height}px`); }).observe(document.querySelector('.site-header'));
 const cta = document.getElementById('mobile-cta');
-new IntersectionObserver(entries => { cta.hidden = entries.some(entry => entry.isIntersecting); }, {rootMargin: '0px 0px 80px 0px'}).observe(document.getElementById('contact'));
-cta.hidden = false;
+let heroActionVisible = true;
+let contactVisible = false;
+function updateMobileAction() { cta.hidden = heroActionVisible || contactVisible; }
+new IntersectionObserver(entries => {
+  heroActionVisible = entries[0].isIntersecting;
+  updateMobileAction();
+}).observe(document.querySelector('.hero .button'));
+new IntersectionObserver(entries => {
+  contactVisible = entries[0].isIntersecting;
+  updateMobileAction();
+}, {rootMargin: '0px 0px 80px 0px'}).observe(document.getElementById('contact'));
+updateMobileAction();
 const form = document.getElementById('enquiry-form');
 document.getElementById('continue').hidden = false;
 document.getElementById('direct-whatsapp').hidden = true;
@@ -33,7 +43,7 @@ form.addEventListener('submit', event => {
   const lines = ['Hello Martha Marie, I would like to enquire about an appointment.'];
   if (name) lines.push(`Name: ${name}`);
   lines.push(`Preferred reply method: ${replyMethod.value === 'email' ? 'Email' : 'WhatsApp'}`);
-  lines.push(`Preferred time: ${document.getElementById('time').value}`);
+  lines.push(`Preferred appointment time: ${document.getElementById('time').value}`);
   if (practical) lines.push(`Message: ${practical}`);
   const body = lines.join('\r\n');
   if (replyMethod.value === 'email') {
