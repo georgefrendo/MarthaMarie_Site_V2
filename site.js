@@ -17,13 +17,9 @@ const form = document.getElementById('enquiry-form');
 document.getElementById('continue').hidden = false;
 document.getElementById('direct-whatsapp').hidden = true;
 const replyMethod = document.getElementById('reply-method');
-const replyEmail = document.getElementById('reply-email');
 document.getElementById('reply-options').hidden = false;
 function updateReplyFields() {
   const emailSelected = replyMethod.value === 'email';
-  document.getElementById('reply-email-field').hidden = !emailSelected;
-  replyEmail.disabled = !emailSelected;
-  replyEmail.required = emailSelected;
   document.getElementById('continue').textContent = emailSelected ? 'Continue to email' : 'Continue to WhatsApp';
   document.getElementById('form-status').textContent = '';
 }
@@ -37,7 +33,6 @@ form.addEventListener('submit', event => {
   const lines = ['Hello Martha Marie, I would like to enquire about an appointment.'];
   if (name) lines.push(`Name: ${name}`);
   lines.push(`Preferred reply method: ${replyMethod.value === 'email' ? 'Email' : 'WhatsApp'}`);
-  if (replyMethod.value === 'email') lines.push(`Email: ${replyEmail.value.trim()}`);
   lines.push(`Preferred time: ${document.getElementById('time').value}`);
   if (practical) lines.push(`Message: ${practical}`);
   const body = lines.join('\r\n');

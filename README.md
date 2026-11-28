@@ -28,3 +28,5 @@ A formal WCAG conformance audit, real-device screen-reader testing and measured 
 ## Privacy Notice update — 28 November 2026
 
 Added privacy.html with footer and form links. User confirmed Martha Marie alone accesses practice enquiries, and Gmail/WhatsApp enquiry messages are removed after 30 days. The notice is scoped to this website and initial enquiries, not therapy records. Article 6 bases are drafted for appointment requests (precontractual steps) and general correspondence (legitimate interests); Martha should review that these match actual practice. Review the applicable Article 9 condition for any health data, provider contracts/roles and international-transfer safeguards, and separate clinical-record information before treating this as a complete practice compliance document. No claim of GDPR certification or legal approval is made.
+
+Email-address field removed: email enquiries rely on the sender address supplied by the visitor’s email app. Privacy Notice updated to match.
