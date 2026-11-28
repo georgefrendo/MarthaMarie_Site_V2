@@ -4,3 +4,5 @@
 
 /* Match V1: stack before the portrait column becomes cramped. */
 @media(max-width:1023px){.hero{grid-template-columns:minmax(0,1fr);gap:40px}}
+
+.crisis h3{margin-bottom:1rem}
