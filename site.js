@@ -10,6 +10,78 @@ document.addEventListener('click', event => { if (!menu.hidden && !menu.contains
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && !menu.hidden) closeMenu(true); });
 // Follow the actual sticky header height, including enlarged text.
 new ResizeObserver(entries => { document.documentElement.style.setProperty('--header', `${entries[0].target.getBoundingClientRect().height}px`); }).observe(document.querySelector('.site-header'));
+
+const mobileLayout = window.matchMedia('(max-width: 640px)');
+const mobileSections = new Map();
+for (const link of menu.querySelectorAll('a[href^="#"]')) {
+  const section = document.getElementById(link.hash.slice(1));
+  if (!section?.hasAttribute('data-mobile-disclosure')) continue;
+
+  const content = Array.from(section.children);
+  const heading = document.createElement('h2');
+  heading.className = 'mobile-section-heading';
+  if (!section.classList.contains('wrap')) heading.classList.add('wrap');
+  heading.hidden = true;
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = link.textContent.trim();
+  const controlledIds = content.map((element, index) => {
+    element.id ||= `${section.id}-content-${index + 1}`;
+    return element.id;
+  });
+  button.setAttribute('aria-controls', controlledIds.join(' '));
+  heading.append(button);
+  section.prepend(heading);
+  section.classList.add('has-mobile-disclosure');
+
+  function setExpanded(expanded) {
+    button.setAttribute('aria-expanded', String(expanded));
+    section.classList.toggle('mobile-section-expanded', expanded);
+    for (const element of content) element.hidden = !expanded;
+  }
+  button.addEventListener('click', () => {
+    setExpanded(button.getAttribute('aria-expanded') === 'false');
+  });
+  mobileSections.set(section, { heading, button, setExpanded });
+}
+
+function targetForHash(hash) {
+  return document.getElementById(hash.slice(1));
+}
+
+function revealMobileSection(target) {
+  if (!mobileLayout.matches) return false;
+  const disclosure = mobileSections.get(target?.closest('[data-mobile-disclosure]'));
+  if (disclosure?.button.getAttribute('aria-expanded') !== 'false') return false;
+  disclosure.setExpanded(true);
+  return true;
+}
+
+function syncMobileSections() {
+  for (const [section, disclosure] of mobileSections) {
+    disclosure.heading.hidden = !mobileLayout.matches;
+    disclosure.setExpanded(!mobileLayout.matches || section.contains(document.activeElement));
+  }
+  revealMobileSection(targetForHash(window.location.hash));
+}
+
+syncMobileSections();
+mobileLayout.addEventListener('change', syncMobileSections);
+menu.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const target = targetForHash(link.hash);
+  revealMobileSection(target);
+  if (mobileLayout.matches && event.detail === 0) {
+    mobileSections.get(target)?.button.focus({ preventScroll: true });
+  }
+});
+window.addEventListener('hashchange', () => {
+  const target = targetForHash(window.location.hash);
+  if (revealMobileSection(target)) target.scrollIntoView();
+});
+
 const cta = document.getElementById('mobile-cta');
 let heroActionVisible = true;
 let contactVisible = false;

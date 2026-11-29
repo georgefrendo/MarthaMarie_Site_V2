@@ -21,3 +21,53 @@
 .header-actions{flex-shrink:0}.button.small{white-space:nowrap}
 /* Centre the introduction when the hero switches to one column. */
 @media(max-width:1023px){.hero>div{text-align:center;width:100%;max-width:680px;margin-inline:auto}.hero h1{margin-inline:auto;max-width:18ch}.hero .intro{margin-inline:auto}.hero .credentials{margin-inline:auto}}
+
+@media (max-width: 640px) {
+  .has-mobile-disclosure {
+    display: block;
+    padding-block: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .faq.has-mobile-disclosure {
+    border-top: 0;
+  }
+  .mobile-section-heading button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 4px 10px 0;
+    border: 0;
+    background: transparent;
+    color: var(--purple);
+    font: 400 clamp(1.125rem, 5vw, 1.375rem)/1.25 Georgia, serif;
+    text-align: left;
+    cursor: pointer;
+  }
+  .mobile-section-heading button::after {
+    content: "";
+    flex: 0 0 auto;
+    width: 9px;
+    height: 9px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  .mobile-section-heading button[aria-expanded="true"]::after {
+    transform: translateY(2px) rotate(225deg);
+  }
+  .has-mobile-disclosure > .mobile-section-heading {
+    margin-bottom: 0;
+  }
+  .mobile-section-expanded > .mobile-section-heading {
+    padding-bottom: 20px;
+  }
+  .mobile-section-expanded {
+    padding-bottom: 28px;
+  }
+  #about.has-mobile-disclosure > .prose {
+    margin-top: 28px;
+  }
+}
