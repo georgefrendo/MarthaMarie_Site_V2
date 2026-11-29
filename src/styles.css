@@ -72,7 +72,8 @@
   .mobile-section-heading button[aria-expanded="true"] .mobile-section-icon::after {
     display: none;
   }
-  .has-mobile-disclosure > :not(.mobile-section-heading) :is(.eyebrow, h2) {
+  .has-mobile-disclosure .eyebrow,
+  .has-mobile-disclosure h2:not(.mobile-section-heading) {
     display: none;
   }
   .has-mobile-disclosure .section-intro p:last-child,
