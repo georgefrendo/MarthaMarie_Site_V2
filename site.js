@@ -20,12 +20,18 @@ for (const link of menu.querySelectorAll('a[href^="#"]')) {
   const content = Array.from(section.children);
   const heading = document.createElement('h2');
   heading.className = 'mobile-section-heading';
+  heading.id = `${section.id}-mobile-heading`;
   if (!section.classList.contains('wrap')) heading.classList.add('wrap');
   heading.hidden = true;
+  const originalLabel = section.getAttribute('aria-labelledby');
 
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = link.textContent.trim();
+  const icon = document.createElement('span');
+  icon.className = 'mobile-section-icon';
+  icon.setAttribute('aria-hidden', 'true');
+  button.append(icon);
   const controlledIds = content.map((element, index) => {
     element.id ||= `${section.id}-content-${index + 1}`;
     return element.id;
@@ -43,7 +49,7 @@ for (const link of menu.querySelectorAll('a[href^="#"]')) {
   button.addEventListener('click', () => {
     setExpanded(button.getAttribute('aria-expanded') === 'false');
   });
-  mobileSections.set(section, { heading, button, setExpanded });
+  mobileSections.set(section, { heading, button, originalLabel, setExpanded });
 }
 
 function targetForHash(hash) {
@@ -61,6 +67,10 @@ function revealMobileSection(target) {
 function syncMobileSections() {
   for (const [section, disclosure] of mobileSections) {
     disclosure.heading.hidden = !mobileLayout.matches;
+    if (disclosure.originalLabel) {
+      const label = mobileLayout.matches ? disclosure.heading.id : disclosure.originalLabel;
+      section.setAttribute('aria-labelledby', label);
+    }
     disclosure.setExpanded(!mobileLayout.matches || section.contains(document.activeElement));
   }
   revealMobileSection(targetForHash(window.location.hash));
