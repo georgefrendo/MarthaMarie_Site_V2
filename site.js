@@ -27,7 +27,7 @@ for (const link of menu.querySelectorAll('a[href^="#"]')) {
 
   const button = document.createElement('button');
   button.type = 'button';
-  button.textContent = link.textContent.trim();
+  button.textContent = section.dataset.mobileDisclosure || link.textContent.trim();
   const icon = document.createElement('span');
   icon.className = 'mobile-section-icon';
   icon.setAttribute('aria-hidden', 'true');
