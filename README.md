@@ -1,14 +1,14 @@
-# Martha Marie psychotherapy — V2 preview
+# Martha Marie psychotherapy website
 
-Independent preview: https://georgefrendo.github.io/MarthaMarie_Site_V2/
+Production website: https://www.marthamariepsychotherapy.com/
 
-Original repository and live website are not modified. Source assets reused from georgefrendo/MarthaMarie_Site at 3bc93244d764eaf74edf7ce92d72584bba717d1e. No CNAME or domain change.
+Source assets reused from georgefrendo/MarthaMarie_Site at 3bc93244d764eaf74edf7ce92d72584bba717d1e.
 
 ## Build and hosting
 
 Run `python3 build.py` to compile/minify `src/styles.css` to the committed `styles.css`. No runtime Tailwind, external fonts, packages, analytics or backend. GitHub Pages serves main / root; `.nojekyll` avoids template processing. Local preview: `python3 -m http.server 8765`.
 
-The preview deliberately has `noindex, follow`; robots permits crawling so engines can read noindex. The sitemap and self-canonical use only the V2 URL. Review search metadata and remove noindex only after selecting the final production destination. Structured data includes only supplied professional details, no inferred practice address or clinical business claims.
+The production homepage is indexable. Its canonical URL and sitemap use the custom domain. The privacy notice keeps its noindex directive and is excluded from the sitemap. Structured data includes only supplied professional details, no inferred practice address or clinical business claims.
 
 ## Content awaiting approval
 
