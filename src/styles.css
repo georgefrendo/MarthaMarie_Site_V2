@@ -93,3 +93,29 @@
     margin-top: 28px;
   }
 }
+
+.footer-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 12px 0 16px;
+}
+.footer-social a {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--lavender);
+  color: var(--purple);
+}
+.footer-social a:hover {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: var(--paper);
+}
+.footer-social svg {
+  width: 18px;
+  height: 18px;
+}
