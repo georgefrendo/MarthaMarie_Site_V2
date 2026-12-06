@@ -17,7 +17,7 @@
 
 @media(max-width:359px){.header-inner{gap:8px}.header-actions{gap:6px}.button.small{padding-inline:9px}}
 
-.site-header .header-inner>a:first-child{flex-shrink:0;line-height:0;width:168px;height:112px;display:flex;align-items:center;justify-content:center}@media(max-width:640px){.site-header .header-inner>a:first-child{width:144px;height:96px}}@media(max-width:359px){.header-inner{width:calc(100% - 16px);gap:6px}.header-actions{gap:4px}.button.small{padding-inline:8px}}
+.site-header .header-inner>a:first-child{flex-shrink:0;line-height:0;width:168px;height:112px;display:flex;align-items:center;justify-content:center}@media(max-width:640px){.site-header .header-inner>a:first-child{width:144px;height:96px;min-width:0;flex-shrink:1}.header-inner .logo{max-width:100%}}@media(max-width:359px){.header-inner{width:calc(100% - 16px);gap:6px}.header-actions{gap:4px}.button.small{padding-inline:8px}}
 .header-actions{flex-shrink:0}.button.small{white-space:nowrap}
 /* Centre the introduction when the hero switches to one column. */
 @media(max-width:1023px){.hero>div{text-align:center;width:100%;max-width:680px;margin-inline:auto}.hero h1{margin-inline:auto;max-width:18ch}.hero .intro{margin-inline:auto}.hero .credentials{margin-inline:auto}}

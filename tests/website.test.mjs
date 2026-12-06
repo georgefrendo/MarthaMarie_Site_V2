@@ -70,6 +70,11 @@ async function readPage() {
     );
   }).map(element => element.textContent.trim().slice(0, 80));
 
+  const width = document.documentElement.scrollWidth;
+  const overflowingElements = width > innerWidth ? [...document.querySelectorAll('body *')]
+    .filter(element => element.getBoundingClientRect().right > innerWidth + 1)
+    .slice(0, 6).map(element => element.id || element.getAttribute('class') || element.tagName) : [];
+
   const hero = document.querySelector('.service-hero');
   const heroImage = hero?.querySelector('img');
   const heroBox = heroImage?.getBoundingClientRect();
@@ -82,7 +87,8 @@ async function readPage() {
   const left = selector => document.querySelector(selector)?.getBoundingClientRect().left;
   return {
     viewport: innerWidth,
-    width: document.documentElement.scrollWidth,
+    width,
+    overflowingElements,
     headings: document.querySelectorAll('main h1').length,
     overflowingText,
     failedImages: [...document.images].filter(image => !image.complete || !image.naturalWidth)
@@ -183,7 +189,7 @@ for (const name of engineNames) {
             const rendered = await page.evaluate(readPage);
             assert.deepEqual(errors, [], `${path} has JavaScript errors`);
             assert.equal(rendered.headings, 1, `${path} must have one main heading`);
-            assert.ok(rendered.width <= rendered.viewport, `${path} scrolls sideways (${rendered.width} > ${rendered.viewport})`);
+            assert.ok(rendered.width <= rendered.viewport, `${path} scrolls sideways (${rendered.width} > ${rendered.viewport}): ${rendered.overflowingElements.join(', ')}`);
             assert.deepEqual(rendered.overflowingText, [], `${path} has overflowing text`);
             assert.deepEqual(rendered.failedImages, [], `${path} has broken images`);
             if (path === '/') await assertMenuFits(page);
