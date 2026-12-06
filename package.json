@@ -1,0 +1,10 @@
+{
+  "name": "martha-marie-website",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/website.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

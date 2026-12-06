@@ -1,0 +1,70 @@
+name: Test and deploy website
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Test website
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Build and stage website
+        run: |
+          python3 build.py
+          mkdir -p "$RUNNER_TEMP/site"
+          tar --exclude='./.git' --exclude='./.github' --exclude='./.gitignore' \
+            --exclude='./node_modules' --exclude='./tests' --exclude='./src' \
+            --exclude='./package*.json' --exclude='./build.py' --exclude='./README.md' \
+            -cf - . | tar -xf - -C "$RUNNER_TEMP/site"
+      - name: Run browser tests
+        env:
+          WEBSITE_CHECK_EXTERNAL_LINKS: ${{ github.ref == 'refs/heads/main' && '1' || '0' }}
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --fail --silent --show-error --retry 5 --retry-connrefused http://127.0.0.1:4173/sitemap.xml --output /dev/null
+          npm test
+      - name: Upload tested website
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    name: Deploy tested website
+    if: github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
