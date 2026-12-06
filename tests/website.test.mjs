@@ -7,7 +7,7 @@ const publicHostname = 'www.marthamariepsychotherapy.com';
 const privacyPath = '/privacy.html';
 const externalProviders = new Set([
   'docs.github.com', 'idpc.org.mt', 'policies.google.com', 'wa.me',
-  'www.facebook.com', 'www.instagram.com', 'www.linkedin.com', 'www.whatsapp.com',
+  'facebook.marthamariepsychotherapy.com', 'www.instagram.com', 'www.linkedin.com', 'www.whatsapp.com',
 ]);
 const normalizeText = text => text.trim().replace(/\s+/g, ' ');
 const viewport = (width, height) => ({ width, height });
