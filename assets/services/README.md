@@ -1,5 +1,3 @@
-# P1.4 service images
+# Service page images
 
-Upload the ten approved Release 1 WebP files here before publishing. Required names: anxiety-480.webp, anxiety-555.webp, trauma-480.webp, trauma-555.webp, low-mood-480.webp, low-mood-555.webp, burnout-480.webp, burnout-555.webp, grief-480.webp, grief-555.webp.
-
-These must be the approved, locally prepared images; do not substitute or upscale. Once all files exist, verify rendering and navigation at mobile, tablet and desktop widths. Remove the staging noindex/nofollow tags from all five pages only before production deployment.
+Approved P1.4 Release 1 imagery. Each image has 480px and 555px WebP variants, retaining its original aspect ratio. The service pages use responsive srcset and explicit dimensions. Do not upscale the approved review masters or replace their compositions without approval.
