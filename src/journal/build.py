@@ -155,7 +155,11 @@ def article_page(root, template, a, visible, preview):
 <article class="journal-article">{draft_banner}
 <header class="journal-article-header"><p class="eyebrow">{esc(a["category"])}</p><h1>{esc(a["title"])}</h1>
 <p class="journal-meta">{("Martha Marie · " if not drafts else "") + date_label}</p><p class="journal-deck">{esc(a["description"])}</p>{language}</header>
-{hero}<div class="journal-prose">{body}</div>{author}{related}
+{hero}<div class="journal-prose">{body}
+<div class="journal-signature">
+<p class="journal-signature-intro" lang="en">A word from,</p>
+<p class="journal-signature-name">Martha Marie</p>
+</div></div>{author}{related}
 <a class="journal-read" href="/journal/">← {labels["back"]}</a>
 </article></main>'''
     extra = ""
