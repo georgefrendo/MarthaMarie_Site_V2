@@ -258,9 +258,9 @@ for (const name of engineNames) {
           assert.equal(await signature.locator('.journal-signature-intro').innerText(), 'A word from,');
           assert.equal(await signature.locator('.journal-signature-name').innerText(), 'Martha Marie');
           assert.ok(await signature.locator('.journal-signature-name').evaluate(async element => {
-            await document.fonts.load('36px Allura');
-            return [...document.fonts].some(font => font.family === 'Allura' && font.status === 'loaded')
-              && getComputedStyle(element).fontFamily.includes('Allura');
+            await document.fonts.load('36px WindSong');
+            return [...document.fonts].some(font => font.family === 'WindSong' && font.status === 'loaded')
+              && getComputedStyle(element).fontFamily.includes('WindSong');
           }), 'Journal signature must load its handwriting font');
           assert.equal(await page.locator('meta[name="robots"][content*="noindex"]').count(), 0);
         }
