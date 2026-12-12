@@ -46,7 +46,7 @@ async function loadPagePaths() {
   const response = await fetch(new URL('/sitemap.xml', site));
   assert.equal(response.status, 200, 'Sitemap must load');
   const xml = await response.text();
-  const paths = new Set([privacyPath]);
+  const paths = new Set([privacyPath, '/journal/']);
   for (const [, location] of xml.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)) {
     const url = new URL(location);
     assert.equal(url.hostname, publicHostname, 'Sitemap must point to the public site');
@@ -192,6 +192,15 @@ for (const name of engineNames) {
             assert.ok(rendered.width <= rendered.viewport, `${path} scrolls sideways (${rendered.width} > ${rendered.viewport}): ${rendered.overflowingElements.join(', ')}`);
             assert.deepEqual(rendered.overflowingText, [], `${path} has overflowing text`);
             assert.deepEqual(rendered.failedImages, [], `${path} has broken images`);
+            const journalImages = await page.locator('.journal-card figure img, .journal-article-image img').evaluateAll(images => images.map(image => {
+              const box = image.getBoundingClientRect();
+              return { ratio: box.width / box.height, naturalRatio: image.naturalWidth / image.naturalHeight, fit: getComputedStyle(image).objectFit };
+            }));
+            for (const image of journalImages) {
+              assert.ok(Math.abs(image.ratio - 1.5) < 0.02, path + ' journal image frame must be 3:2');
+              assert.ok(Math.abs(image.naturalRatio - 1.5) < 0.02, path + ' journal image source must be 3:2');
+              assert.equal(image.fit, 'contain', path + ' journal photos must preserve the full frame');
+            }
             if (path === '/') await assertMenuFits(page);
             if (rendered.hero) {
               assert.equal(rendered.hero.columns, rendered.viewport <= 850 ? 1 : 2, `${path} service columns`);
@@ -209,6 +218,59 @@ for (const name of engineNames) {
         }
       });
     }
+
+    it('checks journal publication metadata and navigation', { timeout: 90000 }, async () => {
+      const context = await browser.newContext(desktop(1440, 900));
+      try {
+        const page = await context.newPage();
+        await page.goto(site.href);
+        await page.locator('#menu-button').click();
+        await page.locator('#navigation a[href="/journal/"]').click();
+        await page.waitForURL(url => url.pathname === '/journal/');
+        assert.equal(await page.locator('main h1').innerText(), 'Martha’s Journal');
+        const sitemap = await (await fetch(new URL('/sitemap.xml', site))).text();
+        const articlePaths = [...paths].filter(path => path.startsWith('/journal/') && path !== '/journal/');
+        assert.equal(sitemap.includes(publicHostname + '/journal/</loc>'), articlePaths.length > 0);
+        if (!articlePaths.length) assert.match(await page.locator('meta[name="robots"]').getAttribute('content'), /noindex/);
+        await page.goto(site.href);
+        const feature = page.locator('#journal-feature');
+        if (articlePaths.length) {
+          assert.equal(await feature.count(), 1);
+          assert.equal(await feature.locator('.journal-card').count(), Math.min(2, articlePaths.length));
+          for (const href of await feature.locator('.journal-card h3 a').evaluateAll(links => links.map(a => a.pathname))) {
+            assert.ok(articlePaths.includes(href), 'Homepage must only feature published journal articles');
+          }
+        } else {
+          assert.equal(await feature.count(), 0, 'Unapproved drafts must not appear on the public homepage');
+        }
+
+        for (const path of articlePaths) {
+          await page.goto(new URL(path, site).href);
+          assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://' + publicHostname + path);
+          assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'), 'https://' + publicHostname + path);
+          assert.ok(await page.locator('meta[name="description"]').getAttribute('content'));
+          const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+          assert.equal(schema['@type'], 'BlogPosting');
+          assert.ok(schema.datePublished);
+          assert.equal(schema.author.name, 'Martha Marie');
+          const signature = page.locator('.journal-prose .journal-signature');
+          assert.equal(await signature.count(), 1);
+          assert.equal(await signature.locator('.journal-signature-intro').innerText(), 'A word from,');
+          assert.equal(await signature.locator('.journal-signature-name').innerText(), 'Martha Marie');
+          assert.equal(await signature.locator('.journal-signature-cap').count(), 2);
+          assert.ok(await signature.locator('.journal-signature-name').evaluate(element => [...element.querySelectorAll('.journal-signature-cap')].every(cap => parseFloat(getComputedStyle(cap).fontSize) > 1.4 * parseFloat(getComputedStyle(element).fontSize))), 'Both signature capitals must be enlarged');
+          assert.ok(await signature.locator('.journal-signature-name').evaluate(async element => {
+            await document.fonts.load('36px "Mrs Saint Delafield"');
+            return [...document.fonts].some(font => font.family === 'Mrs Saint Delafield' && font.status === 'loaded')
+              && getComputedStyle(element).fontFamily.includes('Mrs Saint Delafield')
+              && new DOMMatrix(getComputedStyle(element).transform).b < -0.24;
+          }), 'Journal signature must load its handwriting font');
+          assert.equal(await page.locator('meta[name="robots"][content*="noindex"]').count(), 0);
+        }
+      } finally {
+        await context.close();
+      }
+    });
 
     it('checks page copy and every internal link target', { timeout: 90000 }, async test => {
       const context = await browser.newContext(desktop(1440, 900));
