@@ -1,0 +1,161 @@
+"""Generate the journal from reviewed content; draft previews never enter the sitemap."""
+import json
+import re
+import shutil
+from datetime import date
+from html import escape
+from pathlib import Path
+
+BASE = "https://www.marthamariepsychotherapy.com"
+LABELS = {
+    "en-GB": {"home": "Home", "journal": "Martha’s Journal", "read": "Read reflection", "related": "Related areas we can explore", "about": "About the author", "author": "Martha Marie · Warranted Gestalt Psychotherapist", "meet": "Meet your therapist", "back": "Back to Martha’s Journal", "note": "These reflections are for general information and are not a substitute for individual therapy."},
+    "mt-MT": {"home": "Paġna ewlenija", "journal": "Martha’s Journal", "read": "Aqra r-riflessjoni", "related": "Suġġetti relatati", "about": "Dwar l-awtriċi", "author": "Martha Marie · Psikoterapista tal-Gestalt bil-warrant", "meet": "Iltaqa’ mat-terapista tiegħek", "back": "Lura għal Martha’s Journal", "note": "Dawn ir-riflessjonijiet huma għal informazzjoni ġenerali u mhumiex sostitut għat-terapija individwali."},
+}
+
+def esc(value):
+    return escape(str(value), quote=True)
+
+def article_path(article):
+    return "/journal/" + article["slug"] + "/"
+
+def image_data(root, article=None):
+    image = (article or {}).get("image")
+    if image:
+        path = image["path"]
+        if not path.startswith("/assets/") or ".." in Path(path).parts or not (root / path.lstrip("/")).is_file():
+            raise ValueError(f"Unknown journal image: {path}")
+        if not image.get("alt") or not isinstance(image.get("width"), int) or not isinstance(image.get("height"), int) or min(image["width"], image["height"]) <= 0:
+            raise ValueError("Journal images require alt text and positive integer dimensions")
+        return image
+    return {"path": "/assets/portrait.jpg", "alt": "Martha Marie", "width": 512, "height": 640}
+
+def validate(root, articles):
+    slugs = set()
+    for a in articles:
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", a["slug"]) or a["slug"] in slugs:
+            raise ValueError(f"Invalid or duplicate journal slug: {a['slug']}")
+        slugs.add(a["slug"])
+        if a["lang"] not in LABELS or a["status"] not in {"draft", "published"}:
+            raise ValueError(f"Unsupported language or status: {a['slug']}")
+        if not all(isinstance(a.get(key), str) and a[key].strip() for key in ("title", "description", "category")):
+            raise ValueError(f"Missing journal metadata: {a['slug']}")
+        if not a.get("body") or any(len(b) != 1 or next(iter(b)) not in {"p", "h2"} or not isinstance(next(iter(b.values())), str) or not next(iter(b.values())).strip() for b in a["body"]):
+            raise ValueError(f"Invalid journal body: {a['slug']}")
+        if a["status"] == "published":
+            date.fromisoformat(a["date"])
+            if a.get("modified") and date.fromisoformat(a["modified"]) < date.fromisoformat(a["date"]):
+                raise ValueError(f"Modified date precedes publication: {a['slug']}")
+        for link in a.get("related", []):
+            path = link["path"]
+            if not re.fullmatch(r"/[a-z0-9-]+/", path) or not (root / path.strip("/") / "index.html").is_file() or not link.get("label"):
+                raise ValueError(f"Invalid related page: {path}")
+        image_data(root, a)
+    pairs = [(a.get("translation_key"), a["lang"]) for a in articles if a.get("translation_key")]
+    if len(set(pairs)) != len(pairs):
+        raise ValueError("Duplicate translation language within a journal translation group")
+
+def image_markup(image):
+    return f'<img src="{esc(image["path"])}" alt="{esc(image["alt"])}" width="{image["width"]}" height="{image["height"]}" decoding="async">'
+
+def render(root, template, title, description, path, main, lang="en-GB", image=None, og_type="website", extra_head="", noindex=False, current=False):
+    image = image or image_data(root)
+    fields = {
+        "LANG": esc(lang), "TITLE": esc(title), "DESCRIPTION": esc(description), "CANONICAL": esc(BASE + path),
+        "OG_IMAGE": esc(BASE + image["path"]), "OG_ALT": esc(image["alt"]), "OG_TYPE": esc(og_type),
+        "EXTRA_HEAD": ('<meta name="robots" content="noindex, follow">\n' if noindex else "") + extra_head,
+        "MAIN": main, "JOURNAL_CURRENT": 'aria-current="page"' if current else "",
+    }
+    output = re.sub(r"@@([A-Z_]+)@@", lambda m: fields[m[1]], template)
+    target = root / path.strip("/") / "index.html"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(output, encoding="utf-8")
+
+def article_page(root, template, a, visible, preview):
+    labels = LABELS[a["lang"]]
+    path = article_path(a)
+    image = image_data(root, a)
+    drafts = a["status"] == "draft"
+    date_label = "Draft — not yet approved" if drafts else f'<time datetime="{esc(a["date"])}">{esc(date.fromisoformat(a["date"]).strftime("%d %B %Y").lstrip("0"))}</time>'
+    body = "".join(f"<{tag}>{esc(text)}</{tag}>" for block in a["body"] for tag, text in block.items())
+    links = "".join(f'<li><a href="{esc(link["path"])}">{esc(link["label"])}</a></li>' for link in a.get("related", []))
+    related = f'<aside class="journal-related"><h2>{labels["related"]}</h2><ul>{links}</ul></aside>' if links else ""
+    hero = f'<figure class="journal-article-image">{image_markup(image)}</figure>' if a.get("image") else ""
+    draft_banner = '<p class="journal-draft">Draft for review — this text has not yet been approved by Martha.</p>' if drafts else ""
+    translations = [x for x in visible if a.get("translation_key") and x.get("translation_key") == a["translation_key"] and x["slug"] != a["slug"]]
+    language_links = "".join(f'<a href="{article_path(x)}" hreflang="{esc(x["lang"])}" lang="{esc(x["lang"])}">{"Malti" if x["lang"] == "mt-MT" else "English"}</a>' for x in translations)
+    language = f'<p class="journal-language">{language_links}</p>' if language_links else ""
+    author = "" if drafts else f'<aside class="journal-author"><h2>{labels["about"]}</h2><p>{labels["author"]}. <a href="/#about">{labels["meet"]}</a>.</p><p class="quiet">{labels["note"]}</p></aside>'
+    main = f'''<main class="wrap journal" id="main">
+<nav class="journal-breadcrumb" aria-label="Breadcrumb"><a href="/">{labels["home"]}</a><span aria-hidden="true">/</span><a href="/journal/">{labels["journal"]}</a></nav>
+<article class="journal-article">{draft_banner}
+<header class="journal-article-header"><p class="eyebrow">{esc(a["category"])}</p><h1>{esc(a["title"])}</h1>
+<p class="journal-meta">{("Martha Marie · " if not drafts else "") + date_label}</p><p class="journal-deck">{esc(a["description"])}</p>{language}</header>
+{hero}<div class="journal-prose">{body}</div>{author}{related}
+<a class="journal-read" href="/journal/">← {labels["back"]}</a>
+</article></main>'''
+    extra = ""
+    if not drafts and not preview:
+        schema = {
+            "@context": "https://schema.org", "@type": "BlogPosting", "headline": a["title"],
+            "description": a["description"], "inLanguage": a["lang"],
+            "mainEntityOfPage": BASE + path, "url": BASE + path,
+            "datePublished": a["date"], "dateModified": a.get("modified", a["date"]),
+            "author": {"@type": "Person", "name": "Martha Marie", "url": BASE + "/#about"},
+            "image": BASE + image["path"],
+        }
+        extra += '<script type="application/ld+json">' + json.dumps(schema, ensure_ascii=False).replace("<", "\\u003c") + "</script>\n"
+        extra += f'<meta property="article:published_time" content="{esc(a["date"])}">\n'
+        if translations:
+            for x in [a] + translations:
+                extra += f'<link rel="alternate" hreflang="{esc(x["lang"])}" href="{BASE + article_path(x)}">\n'
+    render(root, template, a["title"] + " | Martha Marie", a["description"], path, main,
+           lang=a["lang"], image=image, og_type="article", extra_head=extra, noindex=preview or drafts)
+
+def landing_page(root, template, visible, preview):
+    cards = []
+    for a in visible:
+        image = f'<figure>{image_markup(image_data(root, a))}</figure>' if a.get("image") else ""
+        label = "Draft for review" if a["status"] == "draft" else f'<time datetime="{esc(a["date"])}">{esc(date.fromisoformat(a["date"]).strftime("%d %B %Y").lstrip("0"))}</time>'
+        lang_label = " · Malti" if a["lang"] == "mt-MT" else ""
+        link = article_path(a)
+        cards.append(f'''<article class="journal-card" lang="{esc(a["lang"])}">{image}<div class="journal-card-body">
+<p class="journal-meta">{esc(a["category"])} · {label}{lang_label}</p>
+<h3><a href="{link}">{esc(a["title"])}</a></h3><p>{esc(a["description"])}</p>
+<a class="journal-read" href="{link}" aria-label="{LABELS[a["lang"]]["read"]}: {esc(a["title"])}">{LABELS[a["lang"]]["read"]} →</a>
+</div></article>''')
+    content = '<div class="journal-grid">' + "".join(cards) + "</div>" if cards else '<p class="journal-empty">New reflections will be shared here soon.</p>'
+    banner = '<p class="journal-draft">Development preview — draft reflections are not approved for publication.</p>' if preview else ""
+    main = f'''<main class="wrap journal" id="main">
+<nav class="journal-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Martha’s Journal</span></nav>
+{banner}
+<div class="journal-intro"><p class="eyebrow">Reflections &amp; connection</p><h1>Martha’s Journal</h1>
+<p>Reflections on life, relationships and the experience of being human.</p>
+<p>A space for curiosity, awareness and connection — one reflection at a time.</p></div>
+<section class="journal-list"><h2>Latest reflections</h2>{content}</section>
+</main>'''
+    render(root, template, "Martha’s Journal | Reflections on Psychotherapy | Martha Marie",
+           "Explore reflections on relationships, emotions, self-awareness and everyday life from Martha Marie Psychotherapy in Malta.",
+           "/journal/", main, noindex=preview or not visible, current=True)
+
+def build_journal(root, preview=False):
+    source = root / "src" / "journal"
+    articles = json.loads((source / "articles.json").read_text(encoding="utf-8"))
+    validate(root, articles)
+    template = (source / "page.html").read_text(encoding="utf-8")
+    visible = sorted([a for a in articles if preview or a["status"] == "published"],
+                     key=lambda a: a.get("date", ""), reverse=True)
+    # This directory is owned by the generator, not edited by hand.
+    output = root / "journal"
+    if output.exists():
+        shutil.rmtree(output)
+    landing_page(root, template, visible, preview)
+    for a in visible:
+        article_page(root, template, a, visible, preview)
+    sitemap = root / "sitemap.xml"
+    xml = sitemap.read_text(encoding="utf-8")
+    xml = re.sub(r"(?m)^[ \t]*<url><loc>" + re.escape(BASE) + r"/journal/[^<]*</loc></url>\n?", "", xml)
+    if not preview and visible:
+        paths = ["/journal/"] + [article_path(a) for a in visible]
+        xml = xml.replace("</urlset>", "".join(f"  <url><loc>{BASE}{p}</loc></url>\n" for p in paths) + "</urlset>")
+    sitemap.write_text(xml, encoding="utf-8")
+    print(f"Journal generated: {len(visible)} {'preview' if preview else 'published'} article(s)")

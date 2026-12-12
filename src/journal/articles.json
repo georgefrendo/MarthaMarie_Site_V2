@@ -1,0 +1,76 @@
+[
+  {
+    "slug": "grieving-a-relationship",
+    "lang": "en-GB",
+    "status": "draft",
+    "title": "Grieving a relationship that has ended",
+    "description": "A reflection on the quiet grief that can follow a breakup, and making room for the feelings that come with loss.",
+    "category": "Relationships & loss",
+    "body": [
+      {
+        "p": "When a relationship ends, it is not always only the person we lose. Sometimes we also lose familiar routines, shared plans and the version of the future we had imagined."
+      },
+      {
+        "p": "There may be relief alongside sadness, anger alongside longing, or moments when we simply do not know what we feel. The end of a relationship can carry many different meanings, and these feelings do not have to fit neatly together."
+      },
+      {
+        "h2": "Making room for what is present"
+      },
+      {
+        "p": "Rather than deciding how you should be feeling, you might begin by noticing what is present for you today. What do you miss? What has changed? What feels unfamiliar about the space that has opened up?"
+      },
+      {
+        "p": "There is no single way to experience the end of a relationship. Sometimes it can help to have a space where those experiences can be explored without judgement."
+      }
+    ],
+    "related": [
+      {
+        "path": "/relationship-difficulties/",
+        "label": "Relationships & boundaries"
+      },
+      {
+        "path": "/grief-therapy-malta/",
+        "label": "Grief & loss"
+      }
+    ]
+  },
+  {
+    "slug": "life-moves-fast",
+    "lang": "en-GB",
+    "status": "draft",
+    "title": "Life moves fast, but where are you?",
+    "description": "A reflection on slowing down, noticing our experience and reconnecting with ourselves amid the demands of everyday life.",
+    "category": "Self-awareness",
+    "body": [
+      {
+        "p": "Our days can become filled with responsibilities, plans and things that need to be done. Even when we are busy moving forward, we may find ourselves wondering how connected we feel to our own experience."
+      },
+      {
+        "p": "Perhaps there are moments when you notice tension, tiredness or a sense of being somewhere else in your thoughts. Rather than immediately trying to change those moments, what might it be like to notice them with curiosity?"
+      },
+      {
+        "h2": "Noticing the here and now"
+      },
+      {
+        "p": "In Gestalt psychotherapy, attention to present experience can offer a way of exploring how we relate to ourselves and the world around us. That exploration may begin with a small question: what am I aware of right now?"
+      },
+      {
+        "p": "There need not be a perfect answer. Sometimes making room for the question itself can be meaningful."
+      }
+    ],
+    "related": [
+      {
+        "path": "/gestalt-psychotherapy-malta/",
+        "label": "The Gestalt approach"
+      },
+      {
+        "path": "/personal-growth-therapy/",
+        "label": "Personal growth & self-discovery"
+      },
+      {
+        "path": "/burnout-therapy-malta/",
+        "label": "Burnout & life changes"
+      }
+    ]
+  }
+]
