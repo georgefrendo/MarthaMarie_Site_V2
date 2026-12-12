@@ -227,7 +227,7 @@ def landing_page(root, template, visible, preview):
 
 <div class="journal-intro"><p class="eyebrow">Words from Martha</p><h1>Martha’s Journal</h1>
 <p>Thoughts on life, relationships and the experience of being human.</p>
-<p>A space for curiosity, awareness and connection — one word at a time.</p></div>
+<p>A space for curiosity, awareness and connection, one word at a time.</p></div>
 <section class="journal-list"><h2>Latest journal entries</h2>{content}</section>
 </main>'''
     render(root, template, "Martha’s Journal | Words from Martha | Martha Marie Psychotherapy",
