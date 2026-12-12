@@ -192,6 +192,15 @@ for (const name of engineNames) {
             assert.ok(rendered.width <= rendered.viewport, `${path} scrolls sideways (${rendered.width} > ${rendered.viewport}): ${rendered.overflowingElements.join(', ')}`);
             assert.deepEqual(rendered.overflowingText, [], `${path} has overflowing text`);
             assert.deepEqual(rendered.failedImages, [], `${path} has broken images`);
+            const journalImages = await page.locator('.journal-card figure img, .journal-article-image img').evaluateAll(images => images.map(image => {
+              const box = image.getBoundingClientRect();
+              return { ratio: box.width / box.height, naturalRatio: image.naturalWidth / image.naturalHeight, fit: getComputedStyle(image).objectFit };
+            }));
+            for (const image of journalImages) {
+              assert.ok(Math.abs(image.ratio - 1.5) < 0.02, path + ' journal image frame must be 3:2');
+              assert.ok(Math.abs(image.naturalRatio - 1.5) < 0.02, path + ' journal image source must be 3:2');
+              assert.equal(image.fit, 'contain', path + ' journal photos must preserve the full frame');
+            }
             if (path === '/') await assertMenuFits(page);
             if (rendered.hero) {
               assert.equal(rendered.hero.columns, rendered.viewport <= 850 ? 1 : 2, `${path} service columns`);

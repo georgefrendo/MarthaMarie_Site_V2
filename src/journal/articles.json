@@ -32,7 +32,16 @@
         "path": "/grief-therapy-malta/",
         "label": "Grief & loss"
       }
-    ]
+    ],
+    "image": {
+      "path": "/assets/journal/empty-bench-by-the-sea.jpg",
+      "alt": "Empty bench overlooking the sea beneath a soft sunset sky",
+      "width": 1440,
+      "height": 960,
+      "source": "https://www.pexels.com/photo/scenic-coastal-sunset-with-empty-bench-view-40388345/",
+      "credit": "sh1zik prod / Pexels",
+      "download": "https://images.pexels.com/photos/40388345/pexels-photo-40388345.jpeg?auto=compress&cs=tinysrgb&w=1440&h=960&fit=crop"
+    }
   },
   {
     "slug": "life-moves-fast",
@@ -71,6 +80,15 @@
         "path": "/burnout-therapy-malta/",
         "label": "Burnout & life changes"
       }
-    ]
+    ],
+    "image": {
+      "path": "/assets/journal/city-at-sunset.jpg",
+      "alt": "A solitary figure sitting on a ledge overlooking the city at sunset",
+      "width": 1440,
+      "height": 960,
+      "source": "https://www.pexels.com/photo/silhouette-of-a-person-at-sunset-in-montreal-34196597/",
+      "credit": "Jaykumar Bherwani / Pexels",
+      "download": "https://images.pexels.com/photos/34196597/pexels-photo-34196597.jpeg?auto=compress&cs=tinysrgb&w=1440&h=960&fit=crop"
+    }
   }
 ]

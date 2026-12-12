@@ -5,6 +5,8 @@ import shutil
 from datetime import date
 from html import escape
 from pathlib import Path
+from urllib.request import Request, urlopen
+from urllib.parse import urlparse
 
 BASE = "https://www.marthamariepsychotherapy.com"
 LABELS = {
@@ -18,6 +20,67 @@ def esc(value):
 def article_path(article):
     return "/journal/" + article["slug"] + "/"
 
+
+def jpeg_dimensions(data):
+    """Read JPEG frame dimensions without adding a build dependency."""
+    if data[:2] != b'\xff\xd8':
+        raise ValueError("Journal asset is not a JPEG")
+    pos = 2
+    frames = {0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf}
+    while pos < len(data):
+        if data[pos] != 0xff:
+            break
+        while pos < len(data) and data[pos] == 0xff:
+            pos += 1
+        if pos >= len(data):
+            break
+        marker = data[pos]
+        pos += 1
+        if marker in {0xd9, 0xda}:
+            break
+        if marker == 0x01 or 0xd0 <= marker <= 0xd7:
+            continue
+        if pos + 2 > len(data):
+            break
+        length = int.from_bytes(data[pos:pos+2], "big")
+        if length < 2 or pos + length > len(data):
+            break
+        if marker in frames and length >= 7:
+            return (int.from_bytes(data[pos+5:pos+7], "big"),
+                    int.from_bytes(data[pos+3:pos+5], "big"))
+        pos += length
+    raise ValueError("Unable to read journal JPEG dimensions")
+
+def prepare_image(root, article):
+    """Fetch only visible stock images at build time; serve them from our own domain."""
+    image = article.get("image")
+    if not image:
+        return
+    path = image["path"]
+    if not re.fullmatch(r"/assets/journal/[a-z0-9-]+\.jpg", path):
+        # Other pre-existing local assets are validated separately.
+        return
+    target = root / path.lstrip("/")
+    expected = (image["width"], image["height"])
+    if expected != (1440, 960):
+        raise ValueError("Journal photographs must use the 1440 × 960 landscape format")
+    if not target.is_file():
+        source = image.get("download", "")
+        url = urlparse(source)
+        if url.scheme != "https" or url.hostname != "images.pexels.com" or not re.fullmatch(r"/photos/\d+/pexels-photo-\d+\.jpeg", url.path):
+            raise ValueError(f"Unapproved stock image download: {path}")
+        request = Request(source, headers={"User-Agent": "MarthaMarieWebsite/1.0"})
+        with urlopen(request, timeout=30) as response:
+            data = response.read(5_000_001)
+        if len(data) > 5_000_000 or jpeg_dimensions(data) != expected:
+            raise ValueError(f"Journal image size or dimensions are incorrect: {path}")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        print(f"Prepared journal asset {path} ({len(data)} bytes)")
+    elif jpeg_dimensions(target.read_bytes()) != expected:
+        raise ValueError(f"Journal image dimensions are incorrect: {path}")
+
+
 def image_data(root, article=None):
     image = (article or {}).get("image")
     if image:
@@ -29,7 +92,7 @@ def image_data(root, article=None):
         return image
     return {"path": "/assets/portrait.jpg", "alt": "Martha Marie", "width": 512, "height": 640}
 
-def validate(root, articles):
+def validate(root, articles, preview=False):
     slugs = set()
     for a in articles:
         if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", a["slug"]) or a["slug"] in slugs:
@@ -49,7 +112,9 @@ def validate(root, articles):
             path = link["path"]
             if not re.fullmatch(r"/[a-z0-9-]+/", path) or not (root / path.strip("/") / "index.html").is_file() or not link.get("label"):
                 raise ValueError(f"Invalid related page: {path}")
-        image_data(root, a)
+        if preview or a["status"] == "published":
+            prepare_image(root, a)
+            image_data(root, a)
     pairs = [(a.get("translation_key"), a["lang"]) for a in articles if a.get("translation_key")]
     if len(set(pairs)) != len(pairs):
         raise ValueError("Duplicate translation language within a journal translation group")
@@ -164,7 +229,7 @@ def landing_page(root, template, visible, preview):
 def build_journal(root, preview=False):
     source = root / "src" / "journal"
     articles = json.loads((source / "articles.json").read_text(encoding="utf-8"))
-    validate(root, articles)
+    validate(root, articles, preview)
     template = (source / "page.html").read_text(encoding="utf-8")
     visible = sorted([a for a in articles if preview or a["status"] == "published"],
                      key=lambda a: a.get("date", ""), reverse=True)

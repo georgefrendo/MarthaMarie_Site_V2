@@ -39,3 +39,8 @@
 .journal-home-action {text-align:center;margin-top:32px;}
 .journal-home .journal-card p {margin-top:0;}
 @media(max-width:640px){.journal-home-intro {margin-bottom:24px}.journal-home-action {margin-top:24px}}
+
+/* Consistent full-frame editorial photography in every journal context. */
+.journal-card figure,.journal-article-image {width:100%;aspect-ratio:3/2;overflow:hidden;background:var(--lavender);}
+.journal-card figure img,.journal-article-image img {display:block;width:100%;height:100%;aspect-ratio:3/2;object-fit:contain;object-position:center;}
+.journal-article-image {border-radius:8px;}
