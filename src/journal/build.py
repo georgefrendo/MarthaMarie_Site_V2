@@ -140,7 +140,7 @@ def article_page(root, template, a, visible, preview):
     path = article_path(a)
     image = image_data(root, a)
     drafts = a["status"] == "draft"
-    date_label = "Draft — not yet approved" if drafts else f'<time datetime="{esc(a["date"])}">{esc(date.fromisoformat(a["date"]).strftime("%d %B %Y").lstrip("0"))}</time>'
+    date_label = "" if drafts else f'<time datetime="{esc(a["date"])}">{esc(date.fromisoformat(a["date"]).strftime("%d %B %Y").lstrip("0"))}</time>'
     def render_block(tag, text):
         safe = esc(text)
         if tag == "strong_em":
@@ -152,16 +152,15 @@ def article_page(root, template, a, visible, preview):
     links = "".join(f'<li><a href="{esc(link["path"])}">{esc(link["label"])}</a></li>' for link in a.get("related", []))
     related = f'<aside class="journal-related"><h2>{labels["related"]}</h2><ul>{links}</ul></aside>' if links else ""
     hero = f'<figure class="journal-article-image">{image_markup(image)}</figure>' if a.get("image") else ""
-    draft_banner = '<p class="journal-draft">Draft for review — this text has not yet been approved by Martha.</p>' if drafts else ""
     translations = [x for x in visible if a.get("translation_key") and x.get("translation_key") == a["translation_key"] and x["slug"] != a["slug"]]
     language_links = "".join(f'<a href="{article_path(x)}" hreflang="{esc(x["lang"])}" lang="{esc(x["lang"])}">{"Malti" if x["lang"] == "mt-MT" else "English"}</a>' for x in translations)
     language = f'<p class="journal-language">{language_links}</p>' if language_links else ""
     author = "" if drafts else f'<aside class="journal-author"><h2>{labels["about"]}</h2><p>{labels["author"]}. <a href="/#about">{labels["meet"]}</a>.</p><p class="quiet">{labels["note"]}</p></aside>'
     main = f'''<main class="wrap journal" id="main">
 <nav class="journal-breadcrumb" aria-label="Breadcrumb"><a href="/">{labels["home"]}</a><span aria-hidden="true">/</span><a href="/journal/">{labels["journal"]}</a></nav>
-<article class="journal-article">{draft_banner}
+<article class="journal-article">
 <header class="journal-article-header"><p class="eyebrow">{esc(a["category"])}</p><h1>{esc(a["title"])}</h1>
-<p class="journal-meta">{("Martha Marie · " if not drafts else "") + date_label}</p><p class="journal-deck">{esc(a["description"])}</p>{language}</header>
+<p class="journal-meta">Martha Marie{(" · " + date_label) if date_label else ""}</p><p class="journal-deck">{esc(a["description"])}</p>{language}</header>
 {hero}<div class="journal-prose">{body}
 <div class="journal-signature">
 <p class="journal-signature-intro" lang="en">A word from,</p>
@@ -191,11 +190,11 @@ def reflection_cards(root, visible):
     cards = []
     for a in visible:
         image = f'<figure>{image_markup(image_data(root, a))}</figure>' if a.get("image") else ""
-        label = "Draft for review" if a["status"] == "draft" else f'<time datetime="{esc(a["date"])}">{esc(date.fromisoformat(a["date"]).strftime("%d %B %Y").lstrip("0"))}</time>'
+        label = "" if a["status"] == "draft" else f'<time datetime="{esc(a["date"])}">{esc(date.fromisoformat(a["date"]).strftime("%d %B %Y").lstrip("0"))}</time>'
         lang_label = " · Malti" if a["lang"] == "mt-MT" else ""
         link = article_path(a)
         cards.append(f'''<article class="journal-card" lang="{esc(a["lang"])}">{image}<div class="journal-card-body">
-<p class="journal-meta">{esc(a["category"])} · {label}{lang_label}</p>
+<p class="journal-meta">{esc(a["category"])}{(" · " + label) if label else ""}{lang_label}</p>
 <h3><a href="{link}">{esc(a["title"])}</a></h3><p>{esc(a["description"])}</p>
 <a class="journal-read" href="{link}" aria-label="{LABELS[a["lang"]]["read"]}: {esc(a["title"])}">{LABELS[a["lang"]]["read"]} →</a>
 </div></article>''')
@@ -210,9 +209,8 @@ def homepage_journal(root, visible, preview):
         raise ValueError("Missing or duplicate homepage journal markers")
     section = ""
     if visible:
-        banner = '<p class="journal-draft">Development preview — draft reflections are not approved for publication.</p>' if preview else ""
         section = f'''<section class="tint journal-home" id="journal-feature" aria-labelledby="journal-home-heading">
-<div class="wrap">{banner}
+<div class="wrap">
 <div class="journal-home-intro"><p class="eyebrow">Reflections &amp; connection</p><h2 id="journal-home-heading">Martha’s Journal</h2>
 <p>Reflections on life, relationships and the experience of being human. A space for curiosity, awareness and connection.</p></div>
 {reflection_cards(root, visible[:2])}
@@ -224,10 +222,9 @@ def homepage_journal(root, visible, preview):
 
 def landing_page(root, template, visible, preview):
     content = reflection_cards(root, visible) or '<p class="journal-empty">New reflections will be shared here soon.</p>'
-    banner = '<p class="journal-draft">Development preview — draft reflections are not approved for publication.</p>' if preview else ""
     main = f'''<main class="wrap journal" id="main">
 <nav class="journal-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Martha’s Journal</span></nav>
-{banner}
+
 <div class="journal-intro"><p class="eyebrow">Reflections &amp; connection</p><h1>Martha’s Journal</h1>
 <p>Reflections on life, relationships and the experience of being human.</p>
 <p>A space for curiosity, awareness and connection — one reflection at a time.</p></div>
