@@ -10,8 +10,8 @@ from urllib.parse import urlparse
 
 BASE = "https://www.marthamariepsychotherapy.com"
 LABELS = {
-    "en-GB": {"home": "Home", "journal": "Martha’s Journal", "read": "Read reflection", "related": "Related areas we can explore", "about": "About the author", "author": "Martha Marie · Warranted Gestalt Psychotherapist", "meet": "Meet your therapist", "back": "Back to Martha’s Journal", "note": "These reflections are for general information and are not a substitute for individual therapy."},
-    "mt-MT": {"home": "Paġna ewlenija", "journal": "Martha’s Journal", "read": "Aqra r-riflessjoni", "related": "Suġġetti relatati", "about": "Dwar l-awtriċi", "author": "Martha Marie · Psikoterapista tal-Gestalt bil-warrant", "meet": "Iltaqa’ mat-terapista tiegħek", "back": "Lura għal Martha’s Journal", "note": "Dawn ir-riflessjonijiet huma għal informazzjoni ġenerali u mhumiex sostitut għat-terapija individwali."},
+    "en-GB": {"home": "Home", "journal": "Martha’s Journal", "read": "Continue reading", "related": "Related areas we can explore", "about": "About the author", "author": "Martha Marie · Warranted Gestalt Psychotherapist", "meet": "Meet your therapist", "back": "Back to Martha’s Journal", "note": "These journal entries are for general information and are not a substitute for individual therapy."},
+    "mt-MT": {"home": "Paġna ewlenija", "journal": "Martha’s Journal", "read": "Kompli aqra", "related": "Suġġetti relatati", "about": "Dwar l-awtriċi", "author": "Martha Marie · Psikoterapista tal-Gestalt bil-warrant", "meet": "Iltaqa’ mat-terapista tiegħek", "back": "Lura għal Martha’s Journal", "note": "Dawn ir-riflessjonijiet huma għal informazzjoni ġenerali u mhumiex sostitut għat-terapija individwali."},
 }
 
 def esc(value):
@@ -211,8 +211,8 @@ def homepage_journal(root, visible, preview):
     if visible:
         section = f'''<section class="tint journal-home" id="journal-feature" aria-labelledby="journal-home-heading">
 <div class="wrap">
-<div class="journal-home-intro"><p class="eyebrow">Reflections &amp; connection</p><h2 id="journal-home-heading">Martha’s Journal</h2>
-<p>Reflections on life, relationships and the experience of being human. A space for curiosity, awareness and connection.</p></div>
+<div class="journal-home-intro"><p class="eyebrow">Words from Martha</p><h2 id="journal-home-heading">Martha’s Journal</h2>
+<p>Thoughts on life, relationships and the experience of being human. A space for curiosity, awareness and connection.</p></div>
 {reflection_cards(root, visible[:2])}
 <div class="journal-home-action"><a class="button" href="/journal/">Explore Martha’s Journal</a></div>
 </div></section>'''
@@ -221,17 +221,17 @@ def homepage_journal(root, visible, preview):
     home.write_text(html, encoding="utf-8")
 
 def landing_page(root, template, visible, preview):
-    content = reflection_cards(root, visible) or '<p class="journal-empty">New reflections will be shared here soon.</p>'
+    content = reflection_cards(root, visible) or '<p class="journal-empty">New journal entries will be shared here soon.</p>'
     main = f'''<main class="wrap journal" id="main">
 <nav class="journal-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Martha’s Journal</span></nav>
 
-<div class="journal-intro"><p class="eyebrow">Reflections &amp; connection</p><h1>Martha’s Journal</h1>
-<p>Reflections on life, relationships and the experience of being human.</p>
-<p>A space for curiosity, awareness and connection — one reflection at a time.</p></div>
-<section class="journal-list"><h2>Latest reflections</h2>{content}</section>
+<div class="journal-intro"><p class="eyebrow">Words from Martha</p><h1>Martha’s Journal</h1>
+<p>Thoughts on life, relationships and the experience of being human.</p>
+<p>A space for curiosity, awareness and connection — one word at a time.</p></div>
+<section class="journal-list"><h2>Latest journal entries</h2>{content}</section>
 </main>'''
-    render(root, template, "Martha’s Journal | Reflections on Psychotherapy | Martha Marie",
-           "Explore reflections on relationships, emotions, self-awareness and everyday life from Martha Marie Psychotherapy in Malta.",
+    render(root, template, "Martha’s Journal | Words from Martha | Martha Marie Psychotherapy",
+           "Explore thoughts on relationships, emotions, self-awareness and everyday life from Martha Marie Psychotherapy in Malta.",
            "/journal/", main, noindex=preview or not visible, current=True)
 
 def build_journal(root, preview=False):
