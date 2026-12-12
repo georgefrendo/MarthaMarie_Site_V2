@@ -111,7 +111,7 @@ def article_page(root, template, a, visible, preview):
     render(root, template, a["title"] + " | Martha Marie", a["description"], path, main,
            lang=a["lang"], image=image, og_type="article", extra_head=extra, noindex=preview or drafts)
 
-def landing_page(root, template, visible, preview):
+def reflection_cards(root, visible):
     cards = []
     for a in visible:
         image = f'<figure>{image_markup(image_data(root, a))}</figure>' if a.get("image") else ""
@@ -123,7 +123,31 @@ def landing_page(root, template, visible, preview):
 <h3><a href="{link}">{esc(a["title"])}</a></h3><p>{esc(a["description"])}</p>
 <a class="journal-read" href="{link}" aria-label="{LABELS[a["lang"]]["read"]}: {esc(a["title"])}">{LABELS[a["lang"]]["read"]} →</a>
 </div></article>''')
-    content = '<div class="journal-grid">' + "".join(cards) + "</div>" if cards else '<p class="journal-empty">New reflections will be shared here soon.</p>'
+    return '<div class="journal-grid">' + "".join(cards) + "</div>" if cards else ""
+
+def homepage_journal(root, visible, preview):
+    home = root / "index.html"
+    html = home.read_text(encoding="utf-8")
+    start = "<!-- JOURNAL_FEATURE_START -->"
+    end = "<!-- JOURNAL_FEATURE_END -->"
+    if html.count(start) != 1 or html.count(end) != 1:
+        raise ValueError("Missing or duplicate homepage journal markers")
+    section = ""
+    if visible:
+        banner = '<p class="journal-draft">Development preview — draft reflections are not approved for publication.</p>' if preview else ""
+        section = f'''<section class="tint journal-home" id="journal-feature" aria-labelledby="journal-home-heading">
+<div class="wrap">{banner}
+<div class="journal-home-intro"><p class="eyebrow">Reflections &amp; connection</p><h2 id="journal-home-heading">Martha’s Journal</h2>
+<p>Reflections on life, relationships and the experience of being human. A space for curiosity, awareness and connection.</p></div>
+{reflection_cards(root, visible[:2])}
+<div class="journal-home-action"><a class="button" href="/journal/">Explore Martha’s Journal</a></div>
+</div></section>'''
+    html = re.sub(re.escape(start) + r"[\s\S]*?" + re.escape(end),
+                  lambda _: start + "\n" + section + "\n" + end, html, count=1)
+    home.write_text(html, encoding="utf-8")
+
+def landing_page(root, template, visible, preview):
+    content = reflection_cards(root, visible) or '<p class="journal-empty">New reflections will be shared here soon.</p>'
     banner = '<p class="journal-draft">Development preview — draft reflections are not approved for publication.</p>' if preview else ""
     main = f'''<main class="wrap journal" id="main">
 <nav class="journal-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Martha’s Journal</span></nav>
@@ -149,6 +173,7 @@ def build_journal(root, preview=False):
     if output.exists():
         shutil.rmtree(output)
     landing_page(root, template, visible, preview)
+    homepage_journal(root, visible, preview)
     for a in visible:
         article_page(root, template, a, visible, preview)
     sitemap = root / "sitemap.xml"

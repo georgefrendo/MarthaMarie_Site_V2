@@ -223,6 +223,18 @@ for (const name of engineNames) {
         const articlePaths = [...paths].filter(path => path.startsWith('/journal/') && path !== '/journal/');
         assert.equal(sitemap.includes(publicHostname + '/journal/</loc>'), articlePaths.length > 0);
         if (!articlePaths.length) assert.match(await page.locator('meta[name="robots"]').getAttribute('content'), /noindex/);
+        await page.goto(site.href);
+        const feature = page.locator('#journal-feature');
+        if (articlePaths.length) {
+          assert.equal(await feature.count(), 1);
+          assert.equal(await feature.locator('.journal-card').count(), Math.min(2, articlePaths.length));
+          for (const href of await feature.locator('.journal-card h3 a').evaluateAll(links => links.map(a => a.pathname))) {
+            assert.ok(articlePaths.includes(href), 'Homepage must only feature published journal articles');
+          }
+        } else {
+          assert.equal(await feature.count(), 0, 'Unapproved drafts must not appear on the public homepage');
+        }
+
         for (const path of articlePaths) {
           await page.goto(new URL(path, site).href);
           assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://' + publicHostname + path);

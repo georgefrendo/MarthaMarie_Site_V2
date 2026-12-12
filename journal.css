@@ -32,3 +32,10 @@
 .journal-empty {max-width:65ch;color:var(--muted);}
 .journal-language {margin-top:16px;}
 @media(max-width:640px){.journal-grid{grid-template-columns:minmax(0,1fr);gap:16px}.journal-intro{padding:28px 20px}.journal-article-header .journal-deck{font-size:1rem}}
+
+/* Latest reflections on the homepage. */
+.journal-home-intro {max-width:65ch;margin:0 auto 32px;text-align:center;}
+.journal-home-intro p:not(.eyebrow) {margin-top:18px;}
+.journal-home-action {text-align:center;margin-top:32px;}
+.journal-home .journal-card p {margin-top:0;}
+@media(max-width:640px){.journal-home-intro {margin-bottom:24px}.journal-home-action {margin-top:24px}}
