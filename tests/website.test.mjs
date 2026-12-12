@@ -256,15 +256,11 @@ for (const name of engineNames) {
           const signature = page.locator('.journal-prose .journal-signature');
           assert.equal(await signature.count(), 1);
           assert.equal(await signature.locator('.journal-signature-intro').innerText(), 'A word from,');
-          assert.equal(await signature.locator('.journal-signature-name').innerText(), 'Martha Marie');
-          assert.equal(await signature.locator('.journal-signature-cap').count(), 2);
-          assert.ok(await signature.locator('.journal-signature-name').evaluate(element => [...element.querySelectorAll('.journal-signature-cap')].every(cap => parseFloat(getComputedStyle(cap).fontSize) > 1.4 * parseFloat(getComputedStyle(element).fontSize))), 'Both signature capitals must be enlarged');
-          assert.ok(await signature.locator('.journal-signature-name').evaluate(async element => {
-            await document.fonts.load('36px "Mrs Saint Delafield"');
-            return [...document.fonts].some(font => font.family === 'Mrs Saint Delafield' && font.status === 'loaded')
-              && getComputedStyle(element).fontFamily.includes('Mrs Saint Delafield')
-              && new DOMMatrix(getComputedStyle(element).transform).b < -0.24;
-          }), 'Journal signature must load its handwriting font');
+          const image = signature.locator('img.journal-signature-image');
+          assert.equal(await image.count(), 1);
+          assert.equal(await image.getAttribute('alt'), 'Martha Marie');
+          assert.equal(await image.getAttribute('src'), '/assets/signature/martha-marie-signature.png');
+          assert.ok(await image.evaluate(async element => { await element.decode(); return element.naturalWidth === 384 && element.naturalHeight === 128 && getComputedStyle(element).transform === 'none'; }), 'Journal signature must use the uploaded image without extra rotation');
           assert.equal(await page.locator('meta[name="robots"][content*="noindex"]').count(), 0);
         }
       } finally {
