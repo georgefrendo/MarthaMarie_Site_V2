@@ -158,7 +158,7 @@ def article_page(root, template, a, visible, preview):
 {hero}<div class="journal-prose">{body}
 <div class="journal-signature">
 <p class="journal-signature-intro" lang="en">A word from,</p>
-<p class="journal-signature-name">Martha Marie</p>
+<p class="journal-signature-name"><span class="journal-signature-cap">M</span>artha <span class="journal-signature-cap">M</span>arie</p>
 </div></div>{author}{related}
 <a class="journal-read" href="/journal/">← {labels["back"]}</a>
 </article></main>'''
