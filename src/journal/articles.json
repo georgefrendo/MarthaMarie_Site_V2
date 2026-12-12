@@ -2,7 +2,7 @@
   {
     "slug": "grieving-a-relationship",
     "lang": "en-GB",
-    "status": "draft",
+    "status": "published",
     "title": "Grieving a relationship that has ended",
     "description": "Sometimes the hardest goodbye is to the person you believed you knew.",
     "category": "Relationships & loss",
@@ -62,12 +62,13 @@
       "source": "https://www.pexels.com/photo/scenic-coastal-sunset-with-empty-bench-view-40388345/",
       "credit": "sh1zik prod / Pexels",
       "download": "https://images.pexels.com/photos/40388345/pexels-photo-40388345.jpeg?auto=compress&cs=tinysrgb&w=1440&h=960&fit=crop"
-    }
+    },
+    "date": "2026-12-12"
   },
   {
     "slug": "life-moves-fast",
     "lang": "en-GB",
-    "status": "draft",
+    "status": "published",
     "title": "Life moves fast, but where are you now?",
     "description": "A reflection on slowing down, noticing our experience and reconnecting with ourselves amid the demands of everyday life.",
     "category": "Self-awareness",
@@ -164,6 +165,7 @@
       "source": "https://www.pexels.com/photo/silhouette-of-a-person-at-sunset-in-montreal-34196597/",
       "credit": "Jaykumar Bherwani / Pexels",
       "download": "https://images.pexels.com/photos/34196597/pexels-photo-34196597.jpeg?auto=compress&cs=tinysrgb&w=1440&h=960&fit=crop"
-    }
+    },
+    "date": "2026-12-12"
   }
 ]
