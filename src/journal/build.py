@@ -102,7 +102,7 @@ def validate(root, articles, preview=False):
             raise ValueError(f"Unsupported language or status: {a['slug']}")
         if not all(isinstance(a.get(key), str) and a[key].strip() for key in ("title", "description", "category")):
             raise ValueError(f"Missing journal metadata: {a['slug']}")
-        if not a.get("body") or any(len(b) != 1 or next(iter(b)) not in {"p", "h2"} or not isinstance(next(iter(b.values())), str) or not next(iter(b.values())).strip() for b in a["body"]):
+        if not a.get("body") or any(len(b) != 1 or next(iter(b)) not in {"p", "h2", "em", "strong", "strong_em"} or not isinstance(next(iter(b.values())), str) or not next(iter(b.values())).strip() for b in a["body"]):
             raise ValueError(f"Invalid journal body: {a['slug']}")
         if a["status"] == "published":
             date.fromisoformat(a["date"])
@@ -141,7 +141,14 @@ def article_page(root, template, a, visible, preview):
     image = image_data(root, a)
     drafts = a["status"] == "draft"
     date_label = "Draft — not yet approved" if drafts else f'<time datetime="{esc(a["date"])}">{esc(date.fromisoformat(a["date"]).strftime("%d %B %Y").lstrip("0"))}</time>'
-    body = "".join(f"<{tag}>{esc(text)}</{tag}>" for block in a["body"] for tag, text in block.items())
+    def render_block(tag, text):
+        safe = esc(text)
+        if tag == "strong_em":
+            return f"<p><strong><em>{safe}</em></strong></p>"
+        if tag in {"em", "strong"}:
+            return f"<p><{tag}>{safe}</{tag}></p>"
+        return f"<{tag}>{safe}</{tag}>"
+    body = "".join(render_block(tag, text) for block in a["body"] for tag, text in block.items())
     links = "".join(f'<li><a href="{esc(link["path"])}">{esc(link["label"])}</a></li>' for link in a.get("related", []))
     related = f'<aside class="journal-related"><h2>{labels["related"]}</h2><ul>{links}</ul></aside>' if links else ""
     hero = f'<figure class="journal-article-image">{image_markup(image)}</figure>' if a.get("image") else ""
