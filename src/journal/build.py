@@ -237,6 +237,49 @@ def homepage_journal(root, visible, preview):
                   lambda _: start + "\n" + section + "\n" + end, html, count=1)
     home.write_text(html, encoding="utf-8")
 
+def service_journal_links(root, visible):
+    """Generate reciprocal links from the same editorial relationships as each article."""
+    start = "<!-- RELATED_JOURNAL_START -->"
+    end = "<!-- RELATED_JOURNAL_END -->"
+    by_path = {}
+    for article in visible:
+        for related in article.get("related", []):
+            linked = by_path.setdefault(related["path"], [])
+            if article not in linked:
+                linked.append(article)
+
+    # Revisit previously generated blocks even when no articles remain visible.
+    pages = {root / path.strip("/") / "index.html": path for path in by_path}
+    for page in root.glob("*/index.html"):
+        if page.parent.name == "journal":
+            continue
+        if start in page.read_text(encoding="utf-8"):
+            pages.setdefault(page, "/" + page.parent.name + "/")
+    for page, path in pages.items():
+        html = page.read_text(encoding="utf-8")
+        if html.count(start) != html.count(end) or html.count(start) > 1:
+            raise ValueError(f"Invalid related journal markers: {path}")
+        articles = by_path.get(path, [])
+        section = ""
+        if articles:
+            links = "".join(
+                f'<li><a href="{esc(article_path(a))}" lang="{esc(a["lang"])}">{esc(a["title"])}</a></li>'
+                for a in articles
+            )
+            section = '<section class="service-journal" aria-label="Related journal articles"><h2>Words from Martha</h2><p>Related articles from Martha’s Journal:</p><ul>' + links + '</ul></section>'
+        block = start + "\n" + section + "\n" + end + "\n"
+        if start in html:
+            html = re.sub(re.escape(start) + r"[\s\S]*?" + re.escape(end) + r"\n?", lambda _: block, html, count=1)
+        elif articles:
+            anchor = '<div class="service-cta">'
+            if path == "/gestalt-psychotherapy-malta/":
+                anchor = '<section><h2>Take the first step, at your own pace</h2>'
+            if html.count(anchor) != 1:
+                raise ValueError(f"Missing or ambiguous service journal insertion point: {path}")
+            html = html.replace(anchor, block + anchor, 1)
+        page.write_text(html, encoding="utf-8")
+
+
 def landing_page(root, template, visible, preview):
     content = reflection_cards(root, visible) or '<p class="journal-empty">New journal entries will be shared here soon.</p>'
     main = f'''<main class="wrap journal" id="main">
@@ -264,6 +307,7 @@ def build_journal(root, preview=False):
         shutil.rmtree(output)
     landing_page(root, template, visible, preview)
     homepage_journal(root, visible, preview)
+    service_journal_links(root, visible)
     for a in visible:
         article_page(root, template, a, visible, preview)
     sitemap = root / "sitemap.xml"

@@ -251,8 +251,13 @@ for (const name of engineNames) {
           assert.equal(await feature.count(), 0, 'Unapproved drafts must not appear on the public homepage');
         }
 
+        const reciprocal = new Map();
         for (const path of articlePaths) {
           await page.goto(new URL(path, site).href);
+          for (const servicePath of await page.locator('.journal-related a').evaluateAll(links => links.map(a => a.pathname))) {
+            if (!reciprocal.has(servicePath)) reciprocal.set(servicePath, new Set());
+            reciprocal.get(servicePath).add(path);
+          }
           assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://' + publicHostname + path);
           assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'), 'https://' + publicHostname + path);
           assert.ok(await page.locator('meta[name="description"]').getAttribute('content'));
@@ -276,6 +281,13 @@ for (const name of engineNames) {
           assert.equal(await image.getAttribute('src'), '/assets/signature/martha-marie-signature.png');
           assert.ok(await image.evaluate(async element => { await element.decode(); return element.naturalWidth === 384 && element.naturalHeight === 128 && getComputedStyle(element).transform === 'none'; }), 'Journal signature must use the uploaded image without extra rotation');
           assert.equal(await page.locator('meta[name="robots"][content*="noindex"]').count(), 0);
+        }
+        for (const servicePath of [...paths].filter(path => path !== '/' && !path.startsWith('/journal/') && path !== privacyPath)) {
+          await page.goto(new URL(servicePath, site).href);
+          const actual = await page.locator('.service-journal a').evaluateAll(links => links.map(a => a.pathname));
+          const expected = [...(reciprocal.get(servicePath) || [])].sort();
+          assert.deepEqual([...actual].sort(), expected, `${servicePath} must link to exactly its published related journal articles`);
+          assert.equal(await page.locator('.service-journal').count(), expected.length ? 1 : 0);
         }
       } finally {
         await context.close();
