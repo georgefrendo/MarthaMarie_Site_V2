@@ -229,7 +229,7 @@ def homepage_journal(root, visible, preview):
         section = f'''<section class="tint journal-home" id="journal-feature" aria-labelledby="journal-home-heading">
 <div class="wrap">
 <div class="journal-home-intro"><p class="eyebrow">Words from Martha</p><h2 id="journal-home-heading">Martha’s Journal</h2>
-<p>Thoughts on life and the experience of being human.<br>A space for curiosity, awareness and connection.</p></div>
+<p>Thoughts on life and the experience of being human.<br>A space for curiosity, awareness and connection, one word at a time.</p></div>
 {reflection_cards(root, visible[:2])}
 <div class="journal-home-action"><a class="button" href="/journal/">Explore Martha’s Journal</a></div>
 </div></section>'''
