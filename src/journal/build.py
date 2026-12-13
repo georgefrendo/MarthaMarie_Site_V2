@@ -229,7 +229,7 @@ def homepage_journal(root, visible, preview):
         section = f'''<section class="tint journal-home" id="journal-feature" aria-labelledby="journal-home-heading">
 <div class="wrap">
 <div class="journal-home-intro"><p class="eyebrow">Words from Martha</p><h2 id="journal-home-heading">Martha’s Journal</h2>
-<p>Thoughts on life, relationships and the experience of being human. A space for curiosity, awareness and connection.</p></div>
+<p>Thoughts on life and the experience of being human. A space for curiosity, awareness and connection.</p></div>
 {reflection_cards(root, visible[:2])}
 <div class="journal-home-action"><a class="button" href="/journal/">Explore Martha’s Journal</a></div>
 </div></section>'''
@@ -286,7 +286,7 @@ def landing_page(root, template, visible, preview):
 <nav class="journal-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Martha’s Journal</span></nav>
 
 <div class="journal-intro"><p class="eyebrow">Words from Martha</p><h1>Martha’s Journal</h1>
-<p>Thoughts on life, relationships and the experience of being human.</p>
+<p>Thoughts on life and the experience of being human.</p>
 <p>A space for curiosity, awareness and connection, one word at a time.</p></div>
 <section class="journal-list"><h2>Latest journal entries</h2>{content}</section>
 </main>'''
