@@ -167,5 +167,62 @@
       "download": "https://images.pexels.com/photos/34196597/pexels-photo-34196597.jpeg?auto=compress&cs=tinysrgb&w=1440&h=960&fit=crop"
     },
     "date": "2026-12-12"
+  },
+  {
+    "slug": "people-pleasing",
+    "lang": "en-GB",
+    "status": "draft",
+    "title": "You can disappoint someone without feeling like a bad person.",
+    "description": "Explore how people-pleasing can affect your emotional wellbeing, why setting boundaries matters and how to prioritise your needs without feeling guilty.",
+    "category": "Boundaries and self-awareness",
+    "body": [
+      {
+        "strong": "You can disappoint someone without feeling like a bad person."
+      },
+      {
+        "em": "Read that again. Because somewhere along the way, you might have started believing that disappointing others means you have done something wrong."
+      },
+      {
+        "strong": "Perhaps you have become so afraid of letting people down that you have forgotten to consider yourself."
+      },
+      {
+        "em": "You say yes when you mean no, apologise when you have done nothing wrong, and put your own needs aside just to keep the peace."
+      },
+      {
+        "strong": "But what happens when keeping everyone happy comes at the expense of your own happiness?"
+      },
+      {
+        "em": "You might begin to feel exhausted, frustrated or even resentful, not because you don't care about others, but because you have been neglecting yourself in the process."
+      },
+      {
+        "strong": "Here is something worth remembering: you are not responsible for how everyone feels about your decisions."
+      },
+      {
+        "em": "Someone might disagree with you, feel disappointed or struggle to accept your boundaries. That doesn't automatically mean your decision was wrong."
+      },
+      {
+        "strong": "You can care about people, love them deeply and still choose yourself."
+      },
+      {
+        "em": "You don't have to abandon your own needs to maintain a relationship, earn someone's approval or prove that you are a good person. You are allowed to take up space, have boundaries and make choices that feel right for you."
+      }
+    ],
+    "date": "2026-12-13",
+    "image": {
+      "path": "/assets/journal/people-pleasing.jpg",
+      "alt": "A woman overlooking a city at sunset beside an illuminated sign reading: You can disappoint someone without feeling like a bad person.",
+      "width": 1440,
+      "height": 960
+    },
+    "related": [
+      {
+        "path": "/relationship-difficulties/",
+        "label": "Relationships & boundaries"
+      },
+      {
+        "path": "/personal-growth-therapy/",
+        "label": "Personal growth & self-discovery"
+      }
+    ]
   }
 ]
