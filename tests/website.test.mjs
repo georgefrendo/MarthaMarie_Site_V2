@@ -228,6 +228,8 @@ for (const name of engineNames) {
         await page.locator('#navigation a[href="/journal/"]').click();
         await page.waitForURL(url => url.pathname === '/journal/');
         assert.equal(await page.locator('main h1').innerText(), 'Martha’s Journal');
+        const journalDates = new Map(await page.locator('.journal-card').evaluateAll(cards => cards.map(card => [card.querySelector('h3 a').pathname, card.querySelector('time')?.getAttribute('datetime')])));
+        for (const [path, value] of journalDates) assert.match(value || '', /^\d{4}-\d{2}-\d{2}$/, `${path} must have a date on its journal card`);
         const sitemap = await (await fetch(new URL('/sitemap.xml', site))).text();
         const articlePaths = [...paths].filter(path => path.startsWith('/journal/') && path !== '/journal/');
         assert.equal(sitemap.includes(publicHostname + '/journal/</loc>'), articlePaths.length > 0);
@@ -238,6 +240,10 @@ for (const name of engineNames) {
           assert.equal(await feature.count(), 1);
           assert.equal(await feature.locator('.journal-card').count(), Math.min(2, articlePaths.length));
           assert.equal(await feature.locator('.journal-card .journal-reading-time').count(), Math.min(2, articlePaths.length));
+          for (const [path, value] of await feature.locator('.journal-card').evaluateAll(cards => cards.map(card => [card.querySelector('h3 a').pathname, card.querySelector('time')?.getAttribute('datetime')]))) {
+            assert.ok(value, `${path} must have a date on its homepage card`);
+            assert.equal(value, journalDates.get(path));
+          }
           for (const href of await feature.locator('.journal-card h3 a').evaluateAll(links => links.map(a => a.pathname))) {
             assert.ok(articlePaths.includes(href), 'Homepage must only feature published journal articles');
           }
@@ -245,14 +251,22 @@ for (const name of engineNames) {
           assert.equal(await feature.count(), 0, 'Unapproved drafts must not appear on the public homepage');
         }
 
+        const reciprocal = new Map();
         for (const path of articlePaths) {
           await page.goto(new URL(path, site).href);
+          for (const servicePath of await page.locator('.journal-related a').evaluateAll(links => links.map(a => a.pathname))) {
+            if (!reciprocal.has(servicePath)) reciprocal.set(servicePath, new Set());
+            reciprocal.get(servicePath).add(path);
+          }
           assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://' + publicHostname + path);
           assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'), 'https://' + publicHostname + path);
           assert.ok(await page.locator('meta[name="description"]').getAttribute('content'));
           const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
           assert.equal(schema['@type'], 'BlogPosting');
-          assert.ok(schema.datePublished);
+          assert.match(schema.datePublished, /^\d{4}-\d{2}-\d{2}$/);
+          assert.equal(await page.locator('.journal-article-header time').getAttribute('datetime'), schema.datePublished);
+          assert.equal(journalDates.get(path), schema.datePublished);
+          assert.equal(await page.locator('meta[property="article:published_time"]').getAttribute('content'), schema.datePublished);
           assert.equal(schema.author.name, 'Martha Marie');
           const words = await page.locator('.journal-prose > p, .journal-prose > h2').evaluateAll(nodes => nodes.map(n => n.innerText.trim()).join(' ').trim().split(/\s+/).length);
           const expectedMinutes = Math.max(1, Math.ceil(words / 200));
@@ -267,6 +281,13 @@ for (const name of engineNames) {
           assert.equal(await image.getAttribute('src'), '/assets/signature/martha-marie-signature.png');
           assert.ok(await image.evaluate(async element => { await element.decode(); return element.naturalWidth === 384 && element.naturalHeight === 128 && getComputedStyle(element).transform === 'none'; }), 'Journal signature must use the uploaded image without extra rotation');
           assert.equal(await page.locator('meta[name="robots"][content*="noindex"]').count(), 0);
+        }
+        for (const servicePath of [...paths].filter(path => path !== '/' && !path.startsWith('/journal/') && path !== privacyPath)) {
+          await page.goto(new URL(servicePath, site).href);
+          const actual = await page.locator('.service-journal a').evaluateAll(links => links.map(a => a.pathname));
+          const expected = [...(reciprocal.get(servicePath) || [])].sort();
+          assert.deepEqual([...actual].sort(), expected, `${servicePath} must link to exactly its published related journal articles`);
+          assert.equal(await page.locator('.service-journal').count(), expected.length ? 1 : 0);
         }
       } finally {
         await context.close();

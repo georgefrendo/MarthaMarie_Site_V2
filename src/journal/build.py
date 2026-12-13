@@ -25,6 +25,12 @@ def reading_time(article):
     return f'<span class="journal-reading-time">{label}</span>'
 
 
+def journal_date(article):
+    """Render the stored editorial date, including on protected draft previews."""
+    value = article["date"]
+    return f'<time datetime="{esc(value)}">{esc(date.fromisoformat(value).strftime("%d %B %Y").lstrip("0"))}</time>'
+
+
 def article_path(article):
     return "/journal/" + article["slug"] + "/"
 
@@ -112,10 +118,13 @@ def validate(root, articles, preview=False):
             raise ValueError(f"Missing journal metadata: {a['slug']}")
         if not a.get("body") or any(len(b) != 1 or next(iter(b)) not in {"p", "h2", "em", "strong", "strong_em"} or not isinstance(next(iter(b.values())), str) or not next(iter(b.values())).strip() for b in a["body"]):
             raise ValueError(f"Invalid journal body: {a['slug']}")
-        if a["status"] == "published":
-            date.fromisoformat(a["date"])
-            if a.get("modified") and date.fromisoformat(a["modified"]) < date.fromisoformat(a["date"]):
-                raise ValueError(f"Modified date precedes publication: {a['slug']}")
+        # Every journal entry, including a draft, must carry a stable editorial date.
+        value = a.get("date", "")
+        if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+            raise ValueError(f"Missing or invalid journal date: {a['slug']}")
+        publication_date = date.fromisoformat(value)
+        if a.get("modified") and date.fromisoformat(a["modified"]) < publication_date:
+            raise ValueError(f"Modified date precedes publication: {a['slug']}")
         for link in a.get("related", []):
             path = link["path"]
             if not re.fullmatch(r"/[a-z0-9-]+/", path) or not (root / path.strip("/") / "index.html").is_file() or not link.get("label"):
@@ -148,7 +157,7 @@ def article_page(root, template, a, visible, preview):
     path = article_path(a)
     image = image_data(root, a)
     drafts = a["status"] == "draft"
-    date_label = "" if drafts else f'<time datetime="{esc(a["date"])}">{esc(date.fromisoformat(a["date"]).strftime("%d %B %Y").lstrip("0"))}</time>'
+    date_label = journal_date(a)
     def render_block(tag, text):
         safe = esc(text)
         if tag == "strong_em":
@@ -198,7 +207,7 @@ def reflection_cards(root, visible):
     cards = []
     for a in visible:
         image = f'<figure>{image_markup(image_data(root, a))}</figure>' if a.get("image") else ""
-        label = "" if a["status"] == "draft" else f'<time datetime="{esc(a["date"])}">{esc(date.fromisoformat(a["date"]).strftime("%d %B %Y").lstrip("0"))}</time>'
+        label = journal_date(a)
         lang_label = " · Malti" if a["lang"] == "mt-MT" else ""
         link = article_path(a)
         cards.append(f'''<article class="journal-card" lang="{esc(a["lang"])}">{image}<div class="journal-card-body">
@@ -220,7 +229,7 @@ def homepage_journal(root, visible, preview):
         section = f'''<section class="tint journal-home" id="journal-feature" aria-labelledby="journal-home-heading">
 <div class="wrap">
 <div class="journal-home-intro"><p class="eyebrow">Words from Martha</p><h2 id="journal-home-heading">Martha’s Journal</h2>
-<p>Thoughts on life, relationships and the experience of being human. A space for curiosity, awareness and connection.</p></div>
+<p>Thoughts on life and the experience of being human.<br>A space for curiosity, awareness and connection, one word at a time.</p></div>
 {reflection_cards(root, visible[:2])}
 <div class="journal-home-action"><a class="button" href="/journal/">Explore Martha’s Journal</a></div>
 </div></section>'''
@@ -228,13 +237,56 @@ def homepage_journal(root, visible, preview):
                   lambda _: start + "\n" + section + "\n" + end, html, count=1)
     home.write_text(html, encoding="utf-8")
 
+def service_journal_links(root, visible):
+    """Generate reciprocal links from the same editorial relationships as each article."""
+    start = "<!-- RELATED_JOURNAL_START -->"
+    end = "<!-- RELATED_JOURNAL_END -->"
+    by_path = {}
+    for article in visible:
+        for related in article.get("related", []):
+            linked = by_path.setdefault(related["path"], [])
+            if article not in linked:
+                linked.append(article)
+
+    # Revisit previously generated blocks even when no articles remain visible.
+    pages = {root / path.strip("/") / "index.html": path for path in by_path}
+    for page in root.glob("*/index.html"):
+        if page.parent.name == "journal":
+            continue
+        if start in page.read_text(encoding="utf-8"):
+            pages.setdefault(page, "/" + page.parent.name + "/")
+    for page, path in pages.items():
+        html = page.read_text(encoding="utf-8")
+        if html.count(start) != html.count(end) or html.count(start) > 1:
+            raise ValueError(f"Invalid related journal markers: {path}")
+        articles = by_path.get(path, [])
+        section = ""
+        if articles:
+            links = "".join(
+                f'<li><a href="{esc(article_path(a))}" lang="{esc(a["lang"])}">{esc(a["title"])}</a></li>'
+                for a in articles
+            )
+            section = '<section class="service-journal" aria-label="Related journal articles"><h2>Words from Martha</h2><p>Related articles from Martha’s Journal:</p><ul>' + links + '</ul></section>'
+        block = start + "\n" + section + "\n" + end + "\n"
+        if start in html:
+            html = re.sub(re.escape(start) + r"[\s\S]*?" + re.escape(end) + r"\n?", lambda _: block, html, count=1)
+        elif articles:
+            anchor = '<div class="service-cta">'
+            if path == "/gestalt-psychotherapy-malta/":
+                anchor = '<section><h2>Take the first step, at your own pace</h2>'
+            if html.count(anchor) != 1:
+                raise ValueError(f"Missing or ambiguous service journal insertion point: {path}")
+            html = html.replace(anchor, block + anchor, 1)
+        page.write_text(html, encoding="utf-8")
+
+
 def landing_page(root, template, visible, preview):
     content = reflection_cards(root, visible) or '<p class="journal-empty">New journal entries will be shared here soon.</p>'
     main = f'''<main class="wrap journal" id="main">
 <nav class="journal-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Martha’s Journal</span></nav>
 
 <div class="journal-intro"><p class="eyebrow">Words from Martha</p><h1>Martha’s Journal</h1>
-<p>Thoughts on life, relationships and the experience of being human.</p>
+<p>Thoughts on life and the experience of being human.</p>
 <p>A space for curiosity, awareness and connection, one word at a time.</p></div>
 <section class="journal-list"><h2>Latest journal entries</h2>{content}</section>
 </main>'''
@@ -255,6 +307,7 @@ def build_journal(root, preview=False):
         shutil.rmtree(output)
     landing_page(root, template, visible, preview)
     homepage_journal(root, visible, preview)
+    service_journal_links(root, visible)
     for a in visible:
         article_page(root, template, a, visible, preview)
     sitemap = root / "sitemap.xml"
