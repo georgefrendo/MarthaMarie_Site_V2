@@ -17,6 +17,14 @@ LABELS = {
 def esc(value):
     return escape(str(value), quote=True)
 
+def reading_time(article):
+    """Estimate reading time from the article body at 200 words per minute."""
+    words = sum(len(text.split()) for block in article["body"] for text in block.values())
+    minutes = max(1, (words + 199) // 200)
+    label = f"{minutes} min qari" if article["lang"] == "mt-MT" else f"{minutes} min read"
+    return f'<span class="journal-reading-time">{label}</span>'
+
+
 def article_path(article):
     return "/journal/" + article["slug"] + "/"
 
@@ -160,7 +168,7 @@ def article_page(root, template, a, visible, preview):
 <nav class="journal-breadcrumb" aria-label="Breadcrumb"><a href="/">{labels["home"]}</a><span aria-hidden="true">/</span><a href="/journal/">{labels["journal"]}</a></nav>
 <article class="journal-article">
 <header class="journal-article-header"><p class="eyebrow">{esc(a["category"])}</p><h1>{esc(a["title"])}</h1>
-<p class="journal-meta">Martha Marie{(" · " + date_label) if date_label else ""}</p><p class="journal-deck">{esc(a["description"])}</p>{language}</header>
+<p class="journal-meta">Martha Marie{(" · " + date_label) if date_label else ""} · {reading_time(a)}</p><p class="journal-deck">{esc(a["description"])}</p>{language}</header>
 {hero}<div class="journal-prose">{body}
 <div class="journal-signature">
 <p class="journal-signature-intro" lang="en">A word from,</p>
@@ -194,7 +202,7 @@ def reflection_cards(root, visible):
         lang_label = " · Malti" if a["lang"] == "mt-MT" else ""
         link = article_path(a)
         cards.append(f'''<article class="journal-card" lang="{esc(a["lang"])}">{image}<div class="journal-card-body">
-<p class="journal-meta">{esc(a["category"])}{(" · " + label) if label else ""}{lang_label}</p>
+<p class="journal-meta">{esc(a["category"])}{(" · " + label) if label else ""}{lang_label} · {reading_time(a)}</p>
 <h3><a href="{link}">{esc(a["title"])}</a></h3><p>{esc(a["description"])}</p>
 <a class="journal-read" href="{link}" aria-label="{LABELS[a["lang"]]["read"]}: {esc(a["title"])}">{LABELS[a["lang"]]["read"]} →</a>
 </div></article>''')

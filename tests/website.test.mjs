@@ -237,6 +237,7 @@ for (const name of engineNames) {
         if (articlePaths.length) {
           assert.equal(await feature.count(), 1);
           assert.equal(await feature.locator('.journal-card').count(), Math.min(2, articlePaths.length));
+          assert.equal(await feature.locator('.journal-card .journal-reading-time').count(), Math.min(2, articlePaths.length));
           for (const href of await feature.locator('.journal-card h3 a').evaluateAll(links => links.map(a => a.pathname))) {
             assert.ok(articlePaths.includes(href), 'Homepage must only feature published journal articles');
           }
@@ -253,6 +254,10 @@ for (const name of engineNames) {
           assert.equal(schema['@type'], 'BlogPosting');
           assert.ok(schema.datePublished);
           assert.equal(schema.author.name, 'Martha Marie');
+          const words = await page.locator('.journal-prose > p, .journal-prose > h2').evaluateAll(nodes => nodes.map(n => n.innerText.trim()).join(' ').trim().split(/\s+/).length);
+          const expectedMinutes = Math.max(1, Math.ceil(words / 200));
+          const readingLabel = (await page.locator('html').getAttribute('lang')) === 'mt-MT' ? 'min qari' : 'min read';
+          assert.equal(await page.locator('.journal-article-header .journal-reading-time').innerText(), expectedMinutes + ' ' + readingLabel);
           const signature = page.locator('.journal-prose .journal-signature');
           assert.equal(await signature.count(), 1);
           assert.equal(await signature.locator('.journal-signature-intro').innerText(), 'A word from,');
