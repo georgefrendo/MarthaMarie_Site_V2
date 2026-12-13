@@ -25,6 +25,12 @@ def reading_time(article):
     return f'<span class="journal-reading-time">{label}</span>'
 
 
+def journal_date(article):
+    """Render the stored editorial date, including on protected draft previews."""
+    value = article["date"]
+    return f'<time datetime="{esc(value)}">{esc(date.fromisoformat(value).strftime("%d %B %Y").lstrip("0"))}</time>'
+
+
 def article_path(article):
     return "/journal/" + article["slug"] + "/"
 
@@ -112,10 +118,13 @@ def validate(root, articles, preview=False):
             raise ValueError(f"Missing journal metadata: {a['slug']}")
         if not a.get("body") or any(len(b) != 1 or next(iter(b)) not in {"p", "h2", "em", "strong", "strong_em"} or not isinstance(next(iter(b.values())), str) or not next(iter(b.values())).strip() for b in a["body"]):
             raise ValueError(f"Invalid journal body: {a['slug']}")
-        if a["status"] == "published":
-            date.fromisoformat(a["date"])
-            if a.get("modified") and date.fromisoformat(a["modified"]) < date.fromisoformat(a["date"]):
-                raise ValueError(f"Modified date precedes publication: {a['slug']}")
+        # Every journal entry, including a draft, must carry a stable editorial date.
+        value = a.get("date", "")
+        if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+            raise ValueError(f"Missing or invalid journal date: {a['slug']}")
+        publication_date = date.fromisoformat(value)
+        if a.get("modified") and date.fromisoformat(a["modified"]) < publication_date:
+            raise ValueError(f"Modified date precedes publication: {a['slug']}")
         for link in a.get("related", []):
             path = link["path"]
             if not re.fullmatch(r"/[a-z0-9-]+/", path) or not (root / path.strip("/") / "index.html").is_file() or not link.get("label"):
@@ -148,7 +157,7 @@ def article_page(root, template, a, visible, preview):
     path = article_path(a)
     image = image_data(root, a)
     drafts = a["status"] == "draft"
-    date_label = "" if drafts else f'<time datetime="{esc(a["date"])}">{esc(date.fromisoformat(a["date"]).strftime("%d %B %Y").lstrip("0"))}</time>'
+    date_label = journal_date(a)
     def render_block(tag, text):
         safe = esc(text)
         if tag == "strong_em":
@@ -198,7 +207,7 @@ def reflection_cards(root, visible):
     cards = []
     for a in visible:
         image = f'<figure>{image_markup(image_data(root, a))}</figure>' if a.get("image") else ""
-        label = "" if a["status"] == "draft" else f'<time datetime="{esc(a["date"])}">{esc(date.fromisoformat(a["date"]).strftime("%d %B %Y").lstrip("0"))}</time>'
+        label = journal_date(a)
         lang_label = " · Malti" if a["lang"] == "mt-MT" else ""
         link = article_path(a)
         cards.append(f'''<article class="journal-card" lang="{esc(a["lang"])}">{image}<div class="journal-card-body">
