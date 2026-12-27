@@ -283,64 +283,61 @@
     "slug": "waqt-l-ikla-tal-milied",
     "lang": "mt-MT",
     "status": "draft",
-    "title": "“U t-tfal meta se jiġu?” u mistoqsijiet oħra waqt l-ikla tal-Milied",
-    "description": "Għalik tista’ tkun mistoqsija sempliċi. Għal ħaddieħor tista’ tiftaħ ferita.",
+    "title": "Qabel tistaqsi lil xi ħadd waqt l-ikla tal-Milied jew tal-Ewwel tas-Sena",
+    "description": "Mhux kull min jitbissem madwar il-mejda tal-Milied ikun għaddej minn żmien sabiħ.",
     "category": "Il-familja u l-limiti personali",
     "date": "2026-12-27",
     "body": [
       {
-        "p": "Ilna ma naraw lil xulxin. Waqt li nkunu qed inqassmu l-ikel u ngħaddu l-platti minn id għall-oħra, xi ħadd idur fuqna u jistaqsina…"
+        "p": "Mhux kull min jitbissem madwar il-mejda tal-Milied ikun għaddej minn żmien sabiħ."
       },
       {
-        "em": "“U t-tfal meta se jiġu?”"
-      },
-      {
-        "p": "Għalik tista’ tkun mistoqsija sempliċi. Għal ħaddieħor tista’ tiftaħ ferita."
+        "p": "Qabel nistaqsu, ejja niftakru li wara kull tbissima jista’ jkun hemm storja li ma nafux biha."
       },
       {
         "em": "“U intom meta se tiżżewġu?”"
       },
       {
-        "p": "Forsi għadhom qed ifaddlu għat-tieġ. Forsi huma kuntenti kif inhuma."
-      },
-      {
-        "em": "“U int, għadek waħdek?”"
-      },
-      {
-        "p": "Forsi l-persuna quddiemek għadha kif għaddiet minn firda u għadha mhix lesta titkellem dwarha."
+        "em": "“U t-tfal meta se jiġu eh?”"
       },
       {
         "em": "“Donnu żidt ftit fil-piż, hux?”"
       },
       {
-        "p": "Kulħadd għandu dritt igawdi l-ikla tal-Milied bla ma ħadd jikkummenta fuq ġismu."
+        "em": "“Kif għadek single?”"
       },
       {
         "em": "“U t-tieni wieħed meta?”"
       },
       {
-        "p": "Forsi għadhom qed jibku t-telfa ta’ tarbija li ħadd ma kien jaf biha."
-      },
-      {
         "em": "“Kemm qed taqla’ issa?”"
       },
       {
-        "p": "Forsi min qed jidħak miegħek għadu kif tilef ix-xogħol u għadu ma qal lil ħadd."
+        "h2": "Ieqaf ftit u aħseb…"
       },
       {
-        "strong": "“Nippreferi ma ngħidx.”"
+        "p": "Forsi dik il-koppja ilha s-snin tipprova jkollha tarbija."
       },
       {
-        "p": "Jekk il-mistoqsija ssir lilek, tista’ twieġeb hekk. M’għandekx għalfejn tagħti spjegazzjoni."
+        "p": "Forsi xi ħadd għadu kif għadda minn telfa li ħadd ma jaf biha."
       },
       {
-        "p": "U jekk inkunu aħna li qed nistaqsu, nistgħu nieqfu hemm. M’għandniex għalfejn nerġgħu nistaqsu l-istess ħaġa fi kliem ieħor."
+        "p": "Forsi hemm min għaddej minn żmien diffiċli fir-relazzjoni tiegħu, finanzjarjament jew emozzjonalment."
       },
       {
-        "em": "“Kif int?”"
+        "p": "Jew forsi, sempliċiment, ma jixtieqx jitkellem dwar il-ħajja privata tiegħu."
       },
       {
-        "p": "Dan il-Milied, ejja nieqfu ftit biex tassew nisimgħu t-tweġiba."
+        "p": "Għalik tista’ tkun sempliċi mistoqsija."
+      },
+      {
+        "strong_em": "Għal ħaddieħor tista’ tiftaħ ferita."
+      },
+      {
+        "strong": "Dan il-Milied, ejja nkunu ftit aktar sensittivi għall-istejjer li ma nafux bihom."
+      },
+      {
+        "p": "Kultant, sempliċi “Kif int?” u ftit ħin biex verament nisimgħu t-tweġiba jistgħu jagħmlu differenza kbira."
       }
     ],
     "related": [
