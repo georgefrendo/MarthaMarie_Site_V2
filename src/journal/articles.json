@@ -224,5 +224,134 @@
         "label": "Personal growth & self-discovery"
       }
     ]
+  },
+  {
+    "slug": "expecting-nothing",
+    "lang": "en-GB",
+    "status": "draft",
+    "title": "What if you woke up tomorrow morning expecting nothing?",
+    "description": "A good laugh in the kitchen, a little happiness and the freedom to let an ordinary day be just that.",
+    "category": "Everyday moments",
+    "date": "2026-12-27",
+    "body": [
+      {
+        "em": "Absolutely nothing."
+      },
+      {
+        "p": "No pressure. No expectations. No big plans."
+      },
+      {
+        "p": "You’d still have to get up. There might be lunches to pack, a bus to catch, a conversation you’ve been putting off. But what if, just for tomorrow, you left one thing off the list?"
+      },
+      {
+        "em": "Deciding how you ought to feel by the end of the day."
+      },
+      {
+        "p": "And then life surprises you."
+      },
+      {
+        "p": "You’re standing in the kitchen, halfway through telling someone a story. You get to the funny bit and you’re laughing so much you can’t finish it. Now they’re laughing too, and they still have no idea what happened."
+      },
+      {
+        "p": "A beautiful moment. A good laugh. A little happiness."
+      },
+      {
+        "strong": "What a bonus!"
+      },
+      {
+        "p": "And if it’s not a great day? If you get into bed tonight and the best thing about the day is that it’s over, you can leave it there. You don’t have to go looking for a silver lining."
+      },
+      {
+        "p": "It’s just a day."
+      },
+      {
+        "em": "Tomorrow is another one."
+      }
+    ],
+    "related": [
+      {
+        "path": "/personal-growth-therapy/",
+        "label": "Personal growth & self-discovery"
+      },
+      {
+        "path": "/gestalt-psychotherapy-malta/",
+        "label": "The Gestalt approach"
+      }
+    ]
+  },
+  {
+    "slug": "waqt-l-ikla-tal-milied",
+    "lang": "mt-MT",
+    "status": "draft",
+    "title": "“U t-tfal meta se jiġu?” u mistoqsijiet oħra waqt l-ikla tal-Milied",
+    "description": "Għalik tista’ tkun mistoqsija sempliċi. Għal ħaddieħor tista’ tiftaħ ferita.",
+    "category": "Il-familja u l-limiti personali",
+    "date": "2026-12-27",
+    "body": [
+      {
+        "p": "Ilna ma naraw lil xulxin. Waqt li nkunu qed inqassmu l-ikel u ngħaddu l-platti minn id għall-oħra, xi ħadd idur fuqna u jistaqsina…"
+      },
+      {
+        "em": "“U t-tfal meta se jiġu?”"
+      },
+      {
+        "p": "Għalik tista’ tkun mistoqsija sempliċi. Għal ħaddieħor tista’ tiftaħ ferita."
+      },
+      {
+        "em": "“U intom meta se tiżżewġu?”"
+      },
+      {
+        "p": "Forsi għadhom qed ifaddlu għat-tieġ. Forsi huma kuntenti kif inhuma."
+      },
+      {
+        "em": "“U int, għadek waħdek?”"
+      },
+      {
+        "p": "Forsi l-persuna quddiemek għadha kif għaddiet minn firda u għadha mhix lesta titkellem dwarha."
+      },
+      {
+        "em": "“Donnu żidt ftit fil-piż, hux?”"
+      },
+      {
+        "p": "Kulħadd għandu dritt igawdi l-ikla tal-Milied bla ma ħadd jikkummenta fuq ġismu."
+      },
+      {
+        "em": "“U t-tieni wieħed meta?”"
+      },
+      {
+        "p": "Forsi għadhom qed jibku t-telfa ta’ tarbija li ħadd ma kien jaf biha."
+      },
+      {
+        "em": "“Kemm qed taqla’ issa?”"
+      },
+      {
+        "p": "Forsi min qed jidħak miegħek għadu kif tilef ix-xogħol u għadu ma qal lil ħadd."
+      },
+      {
+        "strong": "“Nippreferi ma ngħidx.”"
+      },
+      {
+        "p": "Jekk il-mistoqsija ssir lilek, tista’ twieġeb hekk. M’għandekx għalfejn tagħti spjegazzjoni."
+      },
+      {
+        "p": "U jekk inkunu aħna li qed nistaqsu, nistgħu nieqfu hemm. M’għandniex għalfejn nerġgħu nistaqsu l-istess ħaġa fi kliem ieħor."
+      },
+      {
+        "em": "“Kif int?”"
+      },
+      {
+        "p": "Dan il-Milied, ejja nieqfu ftit biex tassew nisimgħu t-tweġiba."
+      }
+    ],
+    "related": [
+      {
+        "path": "/relationship-difficulties/",
+        "label": "Ir-relazzjonijiet u l-limiti personali"
+      },
+      {
+        "path": "/grief-therapy-malta/",
+        "label": "In-niket u t-telf"
+      }
+    ]
   }
 ]
