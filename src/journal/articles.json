@@ -224,5 +224,143 @@
         "label": "Personal growth & self-discovery"
       }
     ]
+  },
+  {
+    "slug": "expecting-nothing",
+    "image": {
+      "path": "/assets/journal/morning-coffee.jpg",
+      "alt": "Morning light falls on a coffee cup by an open window overlooking the sea.",
+      "width": 1440,
+      "height": 960
+    },
+    "lang": "en-GB",
+    "status": "published",
+    "title": "What if you woke up tomorrow morning expecting nothing?",
+    "description": "A good laugh in the kitchen, a little happiness and the freedom to let an ordinary day be just that.",
+    "category": "Everyday moments",
+    "date": "2026-12-18",
+    "body": [
+      {
+        "em": "Absolutely nothing."
+      },
+      {
+        "p": "No pressure. No expectations. No big plans."
+      },
+      {
+        "p": "You’d still have to get up. There might be lunches to pack, a bus to catch, a conversation you’ve been putting off. But what if, just for tomorrow, you left one thing off the list?"
+      },
+      {
+        "em": "Deciding how you ought to feel by the end of the day."
+      },
+      {
+        "p": "And then life surprises you."
+      },
+      {
+        "p": "You’re standing in the kitchen, halfway through telling someone a story. You get to the funny bit and you’re laughing so much you can’t finish it. Now they’re laughing too, and they still have no idea what happened."
+      },
+      {
+        "p": "A beautiful moment. A good laugh. A little happiness."
+      },
+      {
+        "strong": "What a bonus!"
+      },
+      {
+        "p": "And if it’s not a great day? If you get into bed tonight and the best thing about the day is that it’s over, you can leave it there. You don’t have to go looking for a silver lining."
+      },
+      {
+        "p": "It’s just a day."
+      },
+      {
+        "em": "Tomorrow is another one."
+      }
+    ],
+    "related": [
+      {
+        "path": "/personal-growth-therapy/",
+        "label": "Personal growth & self-discovery"
+      },
+      {
+        "path": "/gestalt-psychotherapy-malta/",
+        "label": "The Gestalt approach"
+      }
+    ]
+  },
+  {
+    "slug": "waqt-l-ikla-tal-milied",
+    "image": {
+      "path": "/assets/journal/ikla-tal-milied.jpg",
+      "alt": "Mejda lesta għall-ikla tal-Milied, bix-xemgħat mixgħula ħdejn tieqa miftuħa.",
+      "width": 1440,
+      "height": 960
+    },
+    "lang": "mt-MT",
+    "status": "published",
+    "title": "Qabel tistaqsi lil xi ħadd waqt l-ikla tal-Milied jew tal-Ewwel tas-Sena",
+    "description": "Mhux kull min jitbissem madwar il-mejda tal-Milied ikun għaddej minn żmien sabiħ.",
+    "category": "Il-familja u l-limiti personali",
+    "date": "2026-12-23",
+    "body": [
+      {
+        "p": "Mhux kull min jitbissem madwar il-mejda tal-Milied ikun għaddej minn żmien sabiħ."
+      },
+      {
+        "p": "Qabel nistaqsu, ejja niftakru li wara kull tbissima jista’ jkun hemm storja li ma nafux biha."
+      },
+      {
+        "em": "“U intom meta se tiżżewġu?”"
+      },
+      {
+        "em": "“U t-tfal meta se jiġu eh?”"
+      },
+      {
+        "em": "“Donnu żidt ftit fil-piż, hux?”"
+      },
+      {
+        "em": "“Kif għadek single?”"
+      },
+      {
+        "em": "“U t-tieni wieħed meta?”"
+      },
+      {
+        "em": "“Kemm qed taqla’ issa?”"
+      },
+      {
+        "h2": "Ieqaf ftit u aħseb…"
+      },
+      {
+        "p": "Forsi dik il-koppja ilha s-snin tipprova jkollha tarbija."
+      },
+      {
+        "p": "Forsi xi ħadd għadu kif għadda minn telfa li ħadd ma jaf biha."
+      },
+      {
+        "p": "Forsi hemm min għaddej minn żmien diffiċli fir-relazzjoni tiegħu, finanzjarjament jew emozzjonalment."
+      },
+      {
+        "p": "Jew forsi, sempliċiment, ma jixtieqx jitkellem dwar il-ħajja privata tiegħu."
+      },
+      {
+        "p": "Għalik tista’ tkun sempliċi mistoqsija."
+      },
+      {
+        "strong_em": "Għal ħaddieħor tista’ tiftaħ ferita."
+      },
+      {
+        "strong": "Dan il-Milied, ejja nkunu ftit aktar sensittivi għall-istejjer li ma nafux bihom."
+      },
+      {
+        "p": "Kultant, sempliċi “Kif int?” u ftit ħin biex verament nisimgħu t-tweġiba jistgħu jagħmlu differenza kbira."
+      }
+    ],
+    "related": [
+      {
+        "path": "/relationship-difficulties/",
+        "label": "Ir-relazzjonijiet u l-limiti personali"
+      },
+      {
+        "path": "/grief-therapy-malta/",
+        "label": "In-niket u t-telf"
+      }
+    ]
   }
 ]
