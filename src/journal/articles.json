@@ -227,6 +227,12 @@
   },
   {
     "slug": "expecting-nothing",
+    "image": {
+      "path": "/assets/journal/morning-coffee.jpg",
+      "alt": "Morning light falls on a coffee cup by an open window overlooking the sea.",
+      "width": 1440,
+      "height": 960
+    },
     "lang": "en-GB",
     "status": "published",
     "title": "What if you woke up tomorrow morning expecting nothing?",
@@ -281,6 +287,12 @@
   },
   {
     "slug": "waqt-l-ikla-tal-milied",
+    "image": {
+      "path": "/assets/journal/ikla-tal-milied.jpg",
+      "alt": "Mejda lesta għall-ikla tal-Milied, bix-xemgħat mixgħula ħdejn tieqa miftuħa.",
+      "width": 1440,
+      "height": 960
+    },
     "lang": "mt-MT",
     "status": "published",
     "title": "Qabel tistaqsi lil xi ħadd waqt l-ikla tal-Milied jew tal-Ewwel tas-Sena",
