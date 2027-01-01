@@ -136,8 +136,9 @@ def validate(root, articles, preview=False):
     if len(set(pairs)) != len(pairs):
         raise ValueError("Duplicate translation language within a journal translation group")
 
-def image_markup(image):
-    return f'<img src="{esc(image["path"])}" alt="{esc(image["alt"])}" width="{image["width"]}" height="{image["height"]}" decoding="async">'
+def image_markup(image, *, lazy=False):
+    loading = ' loading="lazy"' if lazy else ""
+    return f'<img src="{esc(image["path"])}" alt="{esc(image["alt"])}" width="{image["width"]}" height="{image["height"]}" decoding="async"{loading}>'
 
 def render(root, template, title, description, path, main, lang="en-GB", image=None, og_type="website", extra_head="", noindex=False, current=False):
     image = image or image_data(root)
@@ -192,7 +193,7 @@ def article_page(root, template, a, visible, preview):
             "description": a["description"], "inLanguage": a["lang"],
             "mainEntityOfPage": BASE + path, "url": BASE + path,
             "datePublished": a["date"], "dateModified": a.get("modified", a["date"]),
-            "author": {"@type": "Person", "name": "Martha Marie", "url": BASE + "/#about"},
+            "author": {"@type": "Person", "@id": BASE + "/#about", "name": "Martha Marie", "url": BASE + "/#about"},
             "image": BASE + image["path"],
         }
         extra += '<script type="application/ld+json">' + json.dumps(schema, ensure_ascii=False).replace("<", "\\u003c") + "</script>\n"
@@ -206,7 +207,7 @@ def article_page(root, template, a, visible, preview):
 def reflection_cards(root, visible):
     cards = []
     for a in visible:
-        image = f'<figure>{image_markup(image_data(root, a))}</figure>' if a.get("image") else ""
+        image = f'<figure>{image_markup(image_data(root, a), lazy=True)}</figure>' if a.get("image") else ""
         label = journal_date(a)
         lang_label = " · Malti" if a["lang"] == "mt-MT" else ""
         link = article_path(a)
